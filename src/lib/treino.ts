@@ -1,0 +1,194 @@
+export type Exercicio = {
+  id: string;
+  nome: string;
+  grupo: string;
+  tipo: string;
+  regiao_trabalhada: string;
+  contraindicado_para: string[];
+};
+
+export type Respostas = {
+  nome: string;
+  idade: string;
+  sexo: string;
+  peso: string;
+  altura: string;
+  whatsapp: string;
+  tempoTreino: string;
+  frequencia: string;
+  objetivo: string;
+  temLesao: boolean | null;
+  regioesLesao: string[];
+  lesaoOutra: string;
+  temDeficiencia: boolean | null;
+  deficienciaDescricao: string;
+  condicoes: string[];
+  condicaoOutra: string;
+  dor: string;
+  consentimento: boolean;
+};
+
+export const respostasVazias = (): Respostas => ({
+  nome: "", idade: "", sexo: "", peso: "", altura: "", whatsapp: "",
+  tempoTreino: "", frequencia: "", objetivo: "",
+  temLesao: null, regioesLesao: [], lesaoOutra: "",
+  temDeficiencia: null, deficienciaDescricao: "",
+  condicoes: [], condicaoOutra: "", dor: "", consentimento: false,
+});
+
+export const TEMPOS = ["Nunca treinei", "Menos de 3 meses", "3 a 12 meses", "Mais de 1 ano", "Mais de 3 anos"];
+export const FREQUENCIAS = ["2", "3", "4", "5 ou mais"];
+export const OBJETIVOS = ["Emagrecer", "Ganhar massa muscular", "Condicionamento", "Saúde e bem-estar", "Reabilitação"];
+export const REGIOES = ["Ombro", "Joelho", "Lombar", "Cervical", "Quadril", "Tornozelo", "Punho", "Outra"];
+export const CONDICOES = ["Hipertensão", "Diabetes", "Problema cardíaco", "Asma", "Gestante", "Nenhuma", "Outra"];
+
+export type Nivel = "Adaptação" | "Iniciante" | "Intermediário" | "Avançado";
+
+export function calcularNivel(tempo: string): Nivel {
+  if (tempo === "Nunca treinei") return "Adaptação";
+  if (tempo === "Menos de 3 meses") return "Iniciante";
+  if (tempo === "Mais de 3 anos") return "Avançado";
+  return "Intermediário";
+}
+
+export function precisaModoConservador(r: Pick<Respostas, "condicoes" | "temDeficiencia">): boolean {
+  const riscos = ["Hipertensão", "Problema cardíaco", "Gestante"];
+  return r.temDeficiencia === true || r.condicoes.some((c) => riscos.includes(c));
+}
+
+export type ItemTreino = { nome: string; series: string; repeticoes: string; descanso: string };
+export type DiaTreino = { dia: number; titulo: string; itens: ItemTreino[]; observacao?: string };
+export type Treino = {
+  nivel: Nivel;
+  objetivo: string;
+  conservador: boolean;
+  prioridade: boolean;
+  dias: DiaTreino[];
+};
+
+const regiaoSlug = (r: string) =>
+  r.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+/** Remove exercises contraindicated for any injured region. */
+export function exerciciosSeguros(lista: Exercicio[], regioesLesao: string[]): Exercicio[] {
+  const lesoes = regioesLesao.map(regiaoSlug);
+  return lista.filter((e) => !e.contraindicado_para.some((c) => lesoes.includes(c)));
+}
+
+function escolher(seguros: Exercicio[], grupo: string, n: number, usados: Set<string>, preferirMaquina: boolean) {
+  let cands = seguros.filter((e) => e.grupo === grupo && !usados.has(e.id));
+  if (preferirMaquina) cands = [...cands].sort((a, b) => (a.tipo === "maquina" ? -1 : 0) - (b.tipo === "maquina" ? -1 : 0));
+  if (cands.length < n) cands = [...cands, ...seguros.filter((e) => e.grupo === grupo && !cands.includes(e))];
+  const sel = cands.slice(0, n);
+  sel.forEach((e) => usados.add(e.id));
+  return sel;
+}
+
+const SPLITS: Record<string, { titulo: string; grupos: [string, number][] }> = {
+  FULL: { titulo: "Corpo todo", grupos: [["pernas", 2], ["peito", 1], ["costas", 1], ["ombros", 1], ["core", 1]] },
+  A: { titulo: "A — Peito, ombros e tríceps", grupos: [["peito", 3], ["ombros", 2], ["bracos", 1], ["core", 1]] },
+  B: { titulo: "B — Costas e bíceps", grupos: [["costas", 3], ["bracos", 2], ["core", 1]] },
+  C: { titulo: "C — Pernas e core", grupos: [["pernas", 5], ["core", 1]] },
+  SUP: { titulo: "Superior", grupos: [["peito", 2], ["costas", 2], ["ombros", 1], ["bracos", 1]] },
+  INF: { titulo: "Inferior e core", grupos: [["pernas", 4], ["core", 2]] },
+  D_PEITO: { titulo: "A — Peito", grupos: [["peito", 4], ["core", 1]] },
+  D_COSTAS: { titulo: "B — Costas", grupos: [["costas", 4], ["core", 1]] },
+  D_PERNAS: { titulo: "C — Pernas", grupos: [["pernas", 6]] },
+  D_OMBROS: { titulo: "D — Ombros", grupos: [["ombros", 4], ["core", 1]] },
+  D_BRACOS: { titulo: "E — Braços e core", grupos: [["bracos", 4], ["core", 2]] },
+};
+
+export function gerarTreino(r: Respostas, catalogo: Exercicio[]): Treino {
+  const nivelBase = calcularNivel(r.tempoTreino);
+  const conservador = precisaModoConservador(r);
+  // Conservative mode caps intensity at beginner level.
+  const nivel: Nivel = conservador && (nivelBase === "Intermediário" || nivelBase === "Avançado") ? "Iniciante" : nivelBase;
+  const regioes = r.temLesao ? r.regioesLesao.filter((x) => x !== "Outra") : [];
+  const seguros = exerciciosSeguros(catalogo, regioes);
+  const freq = r.frequencia === "5 ou mais" ? 5 : Math.max(2, Number(r.frequencia) || 3);
+  const emagrecer = r.objetivo === "Emagrecer";
+  const massa = r.objetivo === "Ganhar massa muscular";
+  const preferirMaquina = nivel === "Adaptação" || nivel === "Iniciante" || conservador || regioes.includes("Lombar");
+
+  let plano: string[];
+  let series: number; let reps: string; let descanso: string;
+  if (nivel === "Adaptação") {
+    plano = ["FULL", "CARDIO", "FULL", "CARDIO", "FULL"];
+    series = 2; reps = "12 a 15"; descanso = "90s";
+  } else if (nivel === "Iniciante") {
+    plano = freq >= 4 ? ["A", "B", "C", "A", "B"] : ["FULL", "CARDIO", "FULL", "CARDIO", "FULL"];
+    series = 3; reps = "12 a 15"; descanso = "60 a 90s";
+    if (conservador) series = 2;
+  } else if (nivel === "Intermediário") {
+    plano = freq >= 4 ? ["SUP", "INF", "SUP", "INF", "CARDIO"] : ["A", "B", "C", "A", "B"];
+    series = massa ? 4 : 3; reps = "8 a 12"; descanso = "60 a 90s";
+  } else {
+    plano = ["D_PEITO", "D_COSTAS", "D_PERNAS", "D_OMBROS", "D_BRACOS"];
+    series = 4; reps = "6 a 12"; descanso = "90s";
+  }
+  if (conservador) { reps = "12 a 15"; descanso = "90 a 120s"; }
+
+  // Adjust to weekly frequency: extra days become active recovery.
+  const diasTreinoMax = nivel === "Adaptação" ? 3 : freq;
+  let contagem = 0;
+  plano = plano.map((p) => {
+    if (p === "CARDIO") return p;
+    contagem++;
+    return contagem > diasTreinoMax ? "CARDIO" : p;
+  });
+
+  const cardioIds = seguros.filter((e) => e.grupo === "cardio" && e.tipo === "cardio");
+  const mob = seguros.filter((e) => e.grupo === "mobilidade");
+
+  const dias: DiaTreino[] = plano.map((p, i) => {
+    if (p === "CARDIO") {
+      return {
+        dia: i + 1,
+        titulo: "Caminhada e mobilidade",
+        itens: [
+          { nome: cardioIds[0]?.nome ?? "Caminhada", series: "1", repeticoes: emagrecer && !conservador ? "30 a 40 min" : "20 a 30 min", descanso: "—" },
+          ...mob.slice(0, 3).map((m) => ({ nome: m.nome, series: "2", repeticoes: "30 a 45s", descanso: "30s" })),
+        ],
+        observacao: "Intensidade leve: deve ser possível conversar durante a caminhada.",
+      };
+    }
+    const split = SPLITS[p];
+    const usados = new Set<string>();
+    const itens: ItemTreino[] = split.grupos.flatMap(([g, n]) =>
+      escolher(seguros, g, n, usados, preferirMaquina).map((e) => ({
+        nome: e.nome,
+        series: e.grupo === "core" ? String(Math.min(series, 3)) : String(series),
+        repeticoes: e.id === "prancha" ? "30s" : reps,
+        descanso: emagrecer && !conservador ? "30 a 45s" : descanso,
+      })),
+    );
+    if (emagrecer) {
+      itens.push({ nome: `${cardioIds[1]?.nome ?? cardioIds[0]?.nome ?? "Bicicleta"} (final do treino)`, series: "1", repeticoes: conservador ? "15 min leve" : "20 min", descanso: "—" });
+    } else if (r.objetivo === "Condicionamento") {
+      itens.push({ nome: `${cardioIds[0]?.nome ?? "Esteira"} (final do treino)`, series: "1", repeticoes: "15 min", descanso: "—" });
+    }
+    return {
+      dia: i + 1,
+      titulo: split.titulo,
+      itens,
+      observacao: emagrecer && !conservador ? "Faça os exercícios em circuito, com pouco descanso entre eles." : conservador ? "Intensidade leve. Pare se sentir dor, tontura ou falta de ar." : undefined,
+    };
+  });
+
+  return { nivel, objetivo: r.objetivo, conservador, prioridade: conservador, dias };
+}
+
+export function soDigitos(v: string) { return v.replace(/\D/g, ""); }
+
+export function mascaraWhatsapp(v: string) {
+  const d = soDigitos(v).slice(0, 11);
+  if (d.length <= 2) return d.length ? `(${d}` : "";
+  if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+  if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+}
+
+export function whatsappValido(v: string) {
+  const d = soDigitos(v);
+  return /^[1-9][1-9]9\d{8}$/.test(d);
+}

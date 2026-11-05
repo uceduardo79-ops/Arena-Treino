@@ -14,7 +14,172 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      alunos: {
+        Row: {
+          altura: number
+          consentimento_lgpd: boolean
+          created_at: string
+          id: string
+          idade: number
+          nivel: string
+          nome: string
+          peso: number
+          prioridade: boolean
+          sexo: string
+          whatsapp: string
+        }
+        Insert: {
+          altura: number
+          consentimento_lgpd?: boolean
+          created_at?: string
+          id: string
+          idade: number
+          nivel: string
+          nome: string
+          peso: number
+          prioridade?: boolean
+          sexo: string
+          whatsapp: string
+        }
+        Update: {
+          altura?: number
+          consentimento_lgpd?: boolean
+          created_at?: string
+          id?: string
+          idade?: number
+          nivel?: string
+          nome?: string
+          peso?: number
+          prioridade?: boolean
+          sexo?: string
+          whatsapp?: string
+        }
+        Relationships: []
+      }
+      exercicios: {
+        Row: {
+          contraindicado_para: string[]
+          grupo: string
+          id: string
+          nome: string
+          regiao_trabalhada: string
+          tipo: string
+        }
+        Insert: {
+          contraindicado_para?: string[]
+          grupo: string
+          id: string
+          nome: string
+          regiao_trabalhada: string
+          tipo: string
+        }
+        Update: {
+          contraindicado_para?: string[]
+          grupo?: string
+          id?: string
+          nome?: string
+          regiao_trabalhada?: string
+          tipo?: string
+        }
+        Relationships: []
+      }
+      respostas_questionario: {
+        Row: {
+          aluno_id: string
+          condicao_outra: string | null
+          condicoes_saude: string[]
+          created_at: string
+          deficiencia_descricao: string | null
+          dor_movimento: string | null
+          frequencia: string
+          id: string
+          lesao_outra: string | null
+          objetivo: string
+          regioes_lesao: string[]
+          tem_deficiencia: boolean
+          tem_lesao: boolean
+          tempo_treino: string
+        }
+        Insert: {
+          aluno_id: string
+          condicao_outra?: string | null
+          condicoes_saude?: string[]
+          created_at?: string
+          deficiencia_descricao?: string | null
+          dor_movimento?: string | null
+          frequencia: string
+          id?: string
+          lesao_outra?: string | null
+          objetivo: string
+          regioes_lesao?: string[]
+          tem_deficiencia?: boolean
+          tem_lesao?: boolean
+          tempo_treino: string
+        }
+        Update: {
+          aluno_id?: string
+          condicao_outra?: string | null
+          condicoes_saude?: string[]
+          created_at?: string
+          deficiencia_descricao?: string | null
+          dor_movimento?: string | null
+          frequencia?: string
+          id?: string
+          lesao_outra?: string | null
+          objetivo?: string
+          regioes_lesao?: string[]
+          tem_deficiencia?: boolean
+          tem_lesao?: boolean
+          tempo_treino?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "respostas_questionario_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "alunos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      treinos_provisorios: {
+        Row: {
+          aluno_id: string
+          created_at: string
+          id: string
+          modo_conservador: boolean
+          nivel: string
+          objetivo: string
+          treino: Json
+        }
+        Insert: {
+          aluno_id: string
+          created_at?: string
+          id?: string
+          modo_conservador?: boolean
+          nivel: string
+          objetivo: string
+          treino: Json
+        }
+        Update: {
+          aluno_id?: string
+          created_at?: string
+          id?: string
+          modo_conservador?: boolean
+          nivel?: string
+          objetivo?: string
+          treino?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "treinos_provisorios_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "alunos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never

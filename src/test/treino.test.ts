@@ -35,3 +35,33 @@ describe("regras do treino", () => {
     expect(whatsappValido("91234-5678")).toBe(false);
   });
 });
+
+import { escolherInferior } from "@/lib/treino";
+const pernas: Exercicio[] = [
+  { id: "leg-press", nome: "Leg press", grupo: "pernas", tipo: "maquina", regiao_trabalhada: "", contraindicado_para: ["joelho"], padrao: "joelho", nivel_min: 0 },
+  { id: "leg-press-parcial", nome: "Leg parcial", grupo: "pernas", tipo: "maquina", regiao_trabalhada: "", contraindicado_para: [], padrao: "joelho", nivel_min: 0 },
+  { id: "agachamento-livre", nome: "Agachamento", grupo: "pernas", tipo: "livre", regiao_trabalhada: "", contraindicado_para: ["joelho", "lombar"], padrao: "joelho", nivel_min: 2 },
+  { id: "bulgaro", nome: "Búlgaro", grupo: "pernas", tipo: "livre", regiao_trabalhada: "", contraindicado_para: ["joelho"], padrao: "unilateral", nivel_min: 3 },
+  { id: "cadeira-flexora", nome: "Flexora", grupo: "pernas", tipo: "maquina", regiao_trabalhada: "", contraindicado_para: [], padrao: "quadril", nivel_min: 0 },
+  { id: "ponte-gluteo", nome: "Ponte", grupo: "pernas", tipo: "livre", regiao_trabalhada: "", contraindicado_para: [], padrao: "gluteo", nivel_min: 0 },
+];
+
+describe("treino de inferiores", () => {
+  it("no máximo 3 séries para pernas, mesmo no avançado", () => {
+    const t = gerarTreino({ ...respostasVazias(), tempoTreino: "Mais de 3 anos", frequencia: "5 ou mais", objetivo: "Ganhar massa muscular", condicoes: ["Nenhuma"] }, pernas);
+    const dia = t.dias.find((d) => d.titulo.includes("Pernas"))!;
+    expect(dia.itens.length).toBeGreaterThan(0);
+    dia.itens.forEach((i) => expect(Number(i.series)).toBeLessThanOrEqual(3));
+  });
+  it("iniciante não recebe exercícios avançados", () => {
+    const ids = escolherInferior(pernas, 6, "Iniciante", new Set(), []).map((e) => e.id);
+    expect(ids).not.toContain("bulgaro");
+    expect(ids).not.toContain("agachamento-livre");
+  });
+  it("lesão no joelho começa pela cadeia posterior e evita exercícios contraindicados", () => {
+    const seguros = pernas.filter((e) => !e.contraindicado_para.includes("joelho"));
+    const ids = escolherInferior(seguros, 3, "Intermediário", new Set(), ["Joelho"]).map((e) => e.id);
+    expect(ids[0]).toBe("cadeira-flexora");
+    expect(ids).not.toContain("leg-press");
+  });
+});

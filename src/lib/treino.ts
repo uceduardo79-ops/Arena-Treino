@@ -220,7 +220,7 @@ export function gerarTreino(r: Respostas, catalogo: Exercicio[]): Treino {
       dia: i + 1,
       titulo: split.titulo,
       itens,
-      observacao: temInferior && !conservador && split.grupos.length <= 3 ? obsInferior(regioes, nivel, r.objetivo) : emagrecer && !conservador ? "Faça os exercícios em circuito, com pouco descanso entre eles." : conservador ? "Intensidade leve. Pare se sentir dor, tontura ou falta de ar." : undefined,
+      observacao: temInferior && !conservador && (regioes.length > 0 || split.grupos.length <= 3) ? obsInferior(regioes, nivel, r.objetivo) : emagrecer && !conservador ? "Faça os exercícios em circuito, com pouco descanso entre eles." : conservador ? "Intensidade leve. Pare se sentir dor, tontura ou falta de ar." : undefined,
     };
   });
 

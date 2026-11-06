@@ -8,3 +8,10 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+# Project rules
+
+- Workout generation lives in `src/lib/treino.ts` as pure functions, covered by `src/test/treino.test.ts` — keeps safety rules testable.
+- The browser only INSERTs into alunos/respostas_questionario/treinos_provisorios (client-generated UUIDs, no read-back) and only SELECTs exercicios — health data must never be readable from the reception phone.
+- Workout PDFs are generated in the browser (jsPDF); WhatsApp sending goes through the `enviarTreinoWhatsapp` server function — keeps API tokens server-side.
+- Questionnaire state is in-memory only (no localStorage) and is wiped on "Atender próximo aluno" or after 2 min idle — shared device privacy.

@@ -20,7 +20,7 @@ function Label({ children }: { children: ReactNode }) {
 function Pergunta({ children }: { children: ReactNode }) {
   return <h2 className="mb-3 text-lg font-semibold">{children}</h2>;
 }
-function Erro({ msg }: { msg?: string }) {
+function Erro({ msg }: { msg?: string | undefined }) {
   return msg ? <p className="mt-1 text-sm text-destructive">{msg}</p> : null;
 }
 function Opcoes({ opcoes, valor, onChange, cols = 1 }: { opcoes: string[]; valor: string; onChange: (v: string) => void; cols?: number }) {
@@ -42,7 +42,7 @@ function SimNao({ valor, onChange }: { valor: boolean | null; onChange: (v: bool
 }
 
 function validarEtapa1(r: Respostas) {
-  const e: Record<string, string> = {};
+  const e: Partial<Record<"nome"|"idade"|"sexo"|"peso"|"altura"|"whatsapp", string>> = {};
   if (r.nome.trim().split(/\s+/).length < 2 || r.nome.trim().length > 120) e.nome = "Informe nome e sobrenome.";
   const idade = Number(r.idade);
   if (!Number.isInteger(idade) || idade < 12 || idade > 100) e.idade = "Idade entre 12 e 100 anos.";
@@ -57,7 +57,7 @@ function validarEtapa1(r: Respostas) {
 
 export function Questionario({ r, set, onVoltarInicio, onGerar, gerando }: Props) {
   const [etapa, setEtapa] = useState(1);
-  const [erros, setErros] = useState<Record<string, string>>({});
+  const [erros, setErros] = useState<Partial<Record<"nome"|"idade"|"sexo"|"peso"|"altura"|"whatsapp", string>>>({});
 
   const podeContinuar =
     etapa === 2 ? !!(r.tempoTreino && r.frequencia && r.objetivo) :

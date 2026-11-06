@@ -12,7 +12,7 @@ export function Resultado({ treino, nome, whatsapp, onProximo }: Props) {
   const [tel, setTel] = useState(whatsapp);
   const [status, setStatus] = useState<"idle" | "enviando" | "ok" | "erro">("idle");
   const enviar = useServerFn(enviarTreinoWhatsapp);
-  const arquivo = `treino-arena-${nome.split(" ")[0].toLowerCase().normalize("NFD").replace(/[^a-z]/g, "")}.pdf`;
+  const arquivo = `treino-arena-${(nome.split(" ")[0] ?? "aluno").toLowerCase().normalize("NFD").replace(/[^a-z]/g, "")}.pdf`;
 
   const baixar = async () => baixarBlob(await gerarPdf(treino, nome, logo), arquivo);
 

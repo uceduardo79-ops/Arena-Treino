@@ -57,7 +57,7 @@ export function precisaModoConservador(r: Pick<Respostas, "condicoes" | "temDefi
 }
 
 export type ItemTreino = { nome: string; series: string; repeticoes: string; descanso: string };
-export type DiaTreino = { dia: number; titulo: string; itens: ItemTreino[]; observacao?: string };
+export type DiaTreino = { dia: number; titulo: string; itens: ItemTreino[]; observacao?: string | undefined };
 export type Treino = {
   nivel: Nivel;
   objetivo: string;
@@ -152,7 +152,7 @@ export function gerarTreino(r: Respostas, catalogo: Exercicio[]): Treino {
         observacao: "Intensidade leve: deve ser possível conversar durante a caminhada.",
       };
     }
-    const split = SPLITS[p];
+    const split = SPLITS[p]!;
     const usados = new Set<string>();
     const itens: ItemTreino[] = split.grupos.flatMap(([g, n]) =>
       escolher(seguros, g, n, usados, preferirMaquina).map((e) => ({

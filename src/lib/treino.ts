@@ -5,6 +5,8 @@ export type Exercicio = {
   tipo: string;
   regiao_trabalhada: string;
   contraindicado_para: string[];
+  padrao?: string | null;
+  nivel_min?: number;
 };
 
 export type Respostas = {
@@ -84,6 +86,52 @@ function escolher(seguros: Exercicio[], grupo: string, n: number, usados: Set<st
   return sel;
 }
 
+const NIVEL_NUM: Record<Nivel, number> = { "Adaptação": 0, "Iniciante": 1, "Intermediário": 2, "Avançado": 3 };
+
+/** Max sets for any lower-body exercise (gym rule). */
+export const MAX_SERIES_INFERIOR = 3;
+
+/**
+ * Lower-body selection by movement pattern: balance knee-dominant, hip-dominant,
+ * glute, single-leg and calf work, respecting level and injuries.
+ */
+export function escolherInferior(seguros: Exercicio[], n: number, nivel: Nivel, usados: Set<string>, regioes: string[]): Exercicio[] {
+  const nv = NIVEL_NUM[nivel];
+  const lesoes = regioes.map(regiaoSlug);
+  const joelho = lesoes.includes("joelho");
+  const lombar = lesoes.includes("lombar");
+  // Pattern order per situation (most important first).
+  let ordem: string[];
+  if (joelho) ordem = ["quadril", "gluteo", "joelho", "gluteo", "quadril", "panturrilha"]; // posterior chain first, knee work partial range
+  else if (lombar) ordem = ["joelho", "gluteo", "quadril", "gluteo", "joelho", "panturrilha"]; // machines with support
+  else if (nv === 0) ordem = ["joelho", "gluteo", "quadril", "panturrilha"];
+  else if (nv === 1) ordem = ["joelho", "quadril", "gluteo", "joelho", "panturrilha"];
+  else ordem = ["joelho", "quadril", "unilateral", "gluteo", "joelho", "quadril", "panturrilha"];
+
+  const pool = seguros.filter((e) => e.grupo === "pernas" && (e.nivel_min ?? 0) <= nv);
+  // More advanced students get the harder variation first; beginners the easiest.
+  const rank = (e: Exercicio) => (nv >= 2 ? -(e.nivel_min ?? 0) : (e.nivel_min ?? 0)) + (nv <= 1 && e.tipo === "maquina" ? -0.5 : 0);
+  const sel: Exercicio[] = [];
+  for (const pad of [...ordem, ...ordem]) {
+    if (sel.length >= n) break;
+    const c = pool.filter((e) => e.padrao === pad && !usados.has(e.id)).sort((a, b) => rank(a) - rank(b))[0];
+    if (c) { sel.push(c); usados.add(c.id); }
+  }
+  for (const e of pool) { if (sel.length >= n) break; if (!usados.has(e.id)) { sel.push(e); usados.add(e.id); } }
+  return sel;
+}
+
+function obsInferior(regioes: string[], nivel: Nivel, objetivo: string): string {
+  const l = regioes.map(regiaoSlug);
+  if (l.includes("joelho")) return "Joelho: amplitude sem dor, sem saltos e sem agachamento profundo. Movimento lento (3s na descida).";
+  if (l.includes("lombar")) return "Lombar: use máquinas com apoio, abdômen firme e coluna neutra. Sem carga nas costas.";
+  if (l.includes("tornozelo")) return "Tornozelo: prefira exercícios sentado ou deitado e evite impacto.";
+  if (l.includes("quadril")) return "Quadril: amplitude confortável, sem dor na virilha.";
+  if (objetivo === "Emagrecer") return "Faça os exercícios de pernas em circuito, com pouco descanso.";
+  if (nivel === "Adaptação" || nivel === "Iniciante") return "Priorize a técnica: carga leve e movimento controlado.";
+  return "Termine cada série a 1–2 repetições da falha, sempre com boa técnica.";
+}
+
 const SPLITS: Record<string, { titulo: string; grupos: [string, number][] }> = {
   FULL: { titulo: "Corpo todo", grupos: [["pernas", 2], ["peito", 1], ["costas", 1], ["ombros", 1], ["core", 1]] },
   A: { titulo: "A — Peito, ombros e tríceps", grupos: [["peito", 3], ["ombros", 2], ["bracos", 1], ["core", 1]] },
@@ -154,11 +202,12 @@ export function gerarTreino(r: Respostas, catalogo: Exercicio[]): Treino {
     }
     const split = SPLITS[p]!;
     const usados = new Set<string>();
+    const temInferior = split.grupos.some(([g]) => g === "pernas");
     const itens: ItemTreino[] = split.grupos.flatMap(([g, n]) =>
-      escolher(seguros, g, n, usados, preferirMaquina).map((e) => ({
+      (g === "pernas" ? escolherInferior(seguros, n, nivel, usados, regioes) : escolher(seguros, g, n, usados, preferirMaquina)).map((e) => ({
         nome: e.nome,
-        series: e.grupo === "core" ? String(Math.min(series, 3)) : String(series),
-        repeticoes: e.id === "prancha" ? "30s" : reps,
+        series: e.grupo === "core" || e.grupo === "pernas" ? String(Math.min(series, MAX_SERIES_INFERIOR)) : String(series),
+        repeticoes: e.id === "prancha" || e.id === "prancha-lateral" ? "30s" : e.grupo === "pernas" && e.padrao === "panturrilha" ? "15 a 20" : e.grupo === "pernas" && regioes.some((x) => ["Joelho", "Quadril", "Tornozelo"].includes(x)) ? "12 a 15" : reps,
         descanso: emagrecer && !conservador ? "30 a 45s" : descanso,
       })),
     );
@@ -171,7 +220,7 @@ export function gerarTreino(r: Respostas, catalogo: Exercicio[]): Treino {
       dia: i + 1,
       titulo: split.titulo,
       itens,
-      observacao: emagrecer && !conservador ? "Faça os exercícios em circuito, com pouco descanso entre eles." : conservador ? "Intensidade leve. Pare se sentir dor, tontura ou falta de ar." : undefined,
+      observacao: temInferior && !conservador && (regioes.length > 0 || split.grupos.length <= 3) ? obsInferior(regioes, nivel, r.objetivo) : emagrecer && !conservador ? "Faça os exercícios em circuito, com pouco descanso entre eles." : conservador ? "Intensidade leve. Pare se sentir dor, tontura ou falta de ar." : undefined,
     };
   });
 

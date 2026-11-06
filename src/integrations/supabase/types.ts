@@ -61,7 +61,9 @@ export type Database = {
           contraindicado_para: string[]
           grupo: string
           id: string
+          nivel_min: number
           nome: string
+          padrao: string | null
           regiao_trabalhada: string
           tipo: string
         }
@@ -69,7 +71,9 @@ export type Database = {
           contraindicado_para?: string[]
           grupo: string
           id: string
+          nivel_min?: number
           nome: string
+          padrao?: string | null
           regiao_trabalhada: string
           tipo: string
         }
@@ -77,7 +81,9 @@ export type Database = {
           contraindicado_para?: string[]
           grupo?: string
           id?: string
+          nivel_min?: number
           nome?: string
+          padrao?: string | null
           regiao_trabalhada?: string
           tipo?: string
         }

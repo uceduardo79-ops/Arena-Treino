@@ -64,14 +64,25 @@
 @layer base {
   * { border-color: var(--color-border); }
   html, body { background-color: var(--color-background); color: var(--color-foreground); font-family: var(--font-sans); -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; }
+  button, a, input, select, textarea { touch-action: manipulation; }
+  input, select, textarea { scroll-margin-block: 5rem; }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
 }
 
-@utility font-display { font-family: var(--font-display); letter-spacing: 0.02em; }
+@utility font-display { font-family: var(--font-display); letter-spacing: 0; }
+
+@utility phone-page {
+  padding-top: max(1.25rem, env(safe-area-inset-top));
+  padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
 
 @utility btn-primary {
   display: flex; width: 100%; min-height: 56px; align-items: center; justify-content: center; gap: 0.5rem;
   border-radius: 9999px; background: var(--primary); color: var(--primary-foreground);
-  font-weight: 700; font-size: 1rem; letter-spacing: 0.02em; box-shadow: var(--glow-primary);
+   font-weight: 700; font-size: 1rem; letter-spacing: 0; box-shadow: var(--glow-primary);
   transition: transform 150ms, opacity 150ms;
   &:active { transform: scale(0.98); }
   &:disabled { opacity: 0.35; box-shadow: none; cursor: not-allowed; }
@@ -94,7 +105,7 @@
 }
 
 @utility chip {
-  display: flex; min-height: 56px; align-items: center; justify-content: center; padding: 0 1rem; text-align: center;
+  display: flex; min-height: 56px; align-items: center; justify-content: center; padding: 0.75rem; text-align: center;
   border-radius: 1rem; background: var(--surface); border: 1px solid var(--border); color: var(--foreground);
   font-weight: 500; transition: all 150ms;
   &:active { transform: scale(0.98); }
@@ -105,3 +116,7 @@
 @keyframes pop { 0% { transform: scale(0.4); opacity: 0; } 70% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }
 @utility animate-rise { animation: rise 450ms cubic-bezier(.2,.8,.2,1) both; }
 @utility animate-pop { animation: pop 500ms cubic-bezier(.2,.8,.2,1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

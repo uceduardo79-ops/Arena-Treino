@@ -14,7 +14,7 @@ export const Route = createFileRoute("/")({
       { title: "Arena Fitness — Seu treino provisório" },
       { name: "description", content: "Responda o questionário na recepção e receba seu treino provisório de 5 dias da Arena Fitness." },
       { property: "og:title", content: "Arena Fitness — Seu treino provisório" },
-      { property: "og:description", content: "Questionário rápido e treino provisório de 5 dias por WhatsApp ou PDF." },
+      { property: "og:description", content: "Questionário rápido e treino provisório de 5 dias em PDF." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -89,7 +89,7 @@ function Index() {
     );
   }
   if (tela === "resultado" && treino) {
-    return <Resultado treino={treino} nome={r.nome.trim()} whatsapp={r.whatsapp} onProximo={limpar} />;
+    return <Resultado treino={treino} nome={r.nome.trim()} onProximo={limpar} />;
   }
 
   return (

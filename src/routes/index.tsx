@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { ChevronRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import logo from "@/assets/arena-logo.png";
 import { supabase } from "@/integrations/supabase/client";
 import { Questionario } from "@/components/arena/Questionario";
@@ -14,6 +15,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Responda o questionário na recepção e receba seu treino provisório de 5 dias da Arena Fitness." },
       { property: "og:title", content: "Arena Fitness — Seu treino provisório" },
       { property: "og:description", content: "Questionário rápido e treino provisório de 5 dias por WhatsApp ou PDF." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Index,
@@ -90,29 +93,29 @@ function Index() {
   }
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-md flex-col px-6 py-10">
+    <div className="phone-page mx-auto flex min-h-dvh max-w-md flex-col sm:px-6">
       <div className="flex flex-1 flex-col items-center justify-center text-center">
-        <img src={logo} alt="Arena Fitness" className="animate-rise h-[124px] w-auto" />
+        <img src={logo} alt="Arena Fitness" className="animate-rise h-20 w-auto sm:h-[124px]" />
         <p className="font-display animate-rise mt-4 text-4xl [animation-delay:80ms]">
           ARENA <span className="text-primary">FITNESS</span>
         </p>
-        <p className="animate-rise mt-12 text-xs font-bold tracking-[0.3em] text-primary [animation-delay:160ms]">BEM-VINDO</p>
-        <h1 className="font-display animate-rise mt-2 text-5xl leading-none [animation-delay:200ms]">Vamos montar seu treino?</h1>
+        <p className="animate-rise mt-6 text-xs font-bold text-primary [animation-delay:160ms]">BEM-VINDO</p>
+        <h1 className="font-display animate-rise mt-2 text-4xl leading-none sm:text-5xl [animation-delay:200ms]">Vamos montar seu treino?</h1>
         <p className="animate-rise mt-4 text-muted-foreground [animation-delay:260ms]">
           Responda algumas perguntas e receba seu treino provisório de 5 dias.
         </p>
-        <button
+        <Button variant="arena" size="touch"
           onClick={() => setTela("quest")}
-          className="animate-rise mt-10 flex w-full items-center justify-between rounded-3xl bg-primary px-6 py-5 text-left text-primary-foreground shadow-[var(--glow-primary)] transition active:scale-[0.98] [animation-delay:320ms]"
+          className="animate-rise mt-6 grid w-full grid-cols-[minmax(0,1fr)_auto] gap-3 rounded-3xl px-5 py-4 text-left [animation-delay:320ms]"
         >
-          <span>
+          <span className="min-w-0">
             <span className="font-display block text-3xl leading-none">ALUNO</span>
             <span className="mt-1 block text-sm font-medium">Responder o questionário e receber meu treino</span>
           </span>
           <ChevronRight className="h-7 w-7 shrink-0" />
-        </button>
+        </Button>
       </div>
-      <p className="mt-8 text-center text-xs text-muted-foreground">Os dados de saúde ficam visíveis só para a equipe.</p>
+       <p className="mt-5 text-center text-xs text-muted-foreground">Os dados de saúde ficam visíveis só para a equipe.</p>
     </div>
   );
 }

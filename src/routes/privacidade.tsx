@@ -8,6 +8,8 @@ export const Route = createFileRoute("/privacidade")({
       { name: "description", content: "Como a Arena Fitness trata seus dados pessoais e de saúde, conforme a LGPD." },
       { property: "og:title", content: "Política de privacidade — Arena Fitness" },
       { property: "og:description", content: "Como tratamos seus dados pessoais e de saúde (LGPD)." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Privacidade,
@@ -25,7 +27,7 @@ const secoes: [string, string][] = [
 
 function Privacidade() {
   return (
-    <div className="mx-auto max-w-md px-5 py-6">
+    <div className="phone-page mx-auto max-w-md">
       <img src={logo} alt="Arena Fitness" className="h-10 w-auto" />
       <h1 className="font-display mt-6 text-4xl">Política de privacidade</h1>
       <p className="mt-2 text-sm text-muted-foreground">Lei Geral de Proteção de Dados (Lei 13.709/2018)</p>

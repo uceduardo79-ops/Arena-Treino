@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
 import logo from "@/assets/arena-logo.png";
 import {
   CONDICOES, FREQUENCIAS, OBJETIVOS, REGIOES, TEMPOS,
@@ -25,9 +26,9 @@ function Erro({ msg }: { msg?: string | undefined }) {
 }
 function Opcoes({ opcoes, valor, onChange, cols = 1 }: { opcoes: string[]; valor: string; onChange: (v: string) => void; cols?: number }) {
   return (
-    <div className={cols === 2 ? "grid grid-cols-2 gap-2" : cols === 4 ? "grid grid-cols-4 gap-2" : "grid gap-2"}>
+    <div className={cols === 2 ? "grid grid-cols-2 gap-2" : cols === 4 ? "grid grid-cols-2 gap-2 min-[360px]:grid-cols-4" : "grid gap-2"}>
       {opcoes.map((o) => (
-        <button key={o} type="button" className="chip" data-on={valor === o} onClick={() => onChange(o)}>{o}</button>
+        <Button variant="choice" size="touch" key={o} type="button" data-on={valor === o} onClick={() => onChange(o)}>{o}</Button>
       ))}
     </div>
   );
@@ -35,8 +36,8 @@ function Opcoes({ opcoes, valor, onChange, cols = 1 }: { opcoes: string[]; valor
 function SimNao({ valor, onChange }: { valor: boolean | null; onChange: (v: boolean) => void }) {
   return (
     <div className="grid grid-cols-2 gap-2">
-      <button type="button" className="chip" data-on={valor === true} onClick={() => onChange(true)}>Sim</button>
-      <button type="button" className="chip" data-on={valor === false} onClick={() => onChange(false)}>Não</button>
+      <Button variant="choice" size="touch" type="button" data-on={valor === true} onClick={() => onChange(true)}>Sim</Button>
+      <Button variant="choice" size="touch" type="button" data-on={valor === false} onClick={() => onChange(false)}>Não</Button>
     </div>
   );
 }
@@ -78,10 +79,10 @@ export function Questionario({ r, set, onVoltarInicio, onGerar, gerando }: Props
   const toggle = (lista: string[], v: string) => (lista.includes(v) ? lista.filter((x) => x !== v) : [...lista, v]);
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-md flex-col px-5 pb-6 pt-5">
-      <header className="flex items-center justify-between">
+    <div className="phone-page mx-auto flex min-h-dvh max-w-md flex-col">
+      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
         <img src={logo} alt="Arena Fitness" className="h-10 w-auto" />
-        <span className="text-sm text-muted-foreground">Etapa {etapa} de 4</span>
+        <span className="shrink-0 text-sm text-muted-foreground">Etapa {etapa} de 4</span>
       </header>
       <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-muted">
         <div className="h-full rounded-full bg-primary transition-all duration-500" style={{ width: `${etapa * 25}%` }} />
@@ -91,19 +92,19 @@ export function Questionario({ r, set, onVoltarInicio, onGerar, gerando }: Props
         {etapa === 1 && (
           <div className="space-y-4">
             <h1 className="font-display text-4xl">Seus dados</h1>
-            <div><Label>Nome completo</Label><input className="field" autoComplete="off" value={r.nome} maxLength={120} onChange={(e) => set({ nome: e.target.value })} /><Erro msg={erros.nome} /></div>
+            <div><Label>Nome completo</Label><input aria-label="Nome completo" className="field" autoComplete="off" autoCapitalize="words" value={r.nome} maxLength={120} onChange={(e) => set({ nome: e.target.value })} /><Erro msg={erros.nome} /></div>
             <div className="grid grid-cols-2 gap-3">
-              <div><Label>Idade</Label><input className="field" inputMode="numeric" value={r.idade} onChange={(e) => set({ idade: e.target.value.replace(/\D/g, "").slice(0, 3) })} /><Erro msg={erros.idade} /></div>
+              <div><Label>Idade</Label><input aria-label="Idade" className="field" inputMode="numeric" value={r.idade} onChange={(e) => set({ idade: e.target.value.replace(/\D/g, "").slice(0, 3) })} /><Erro msg={erros.idade} /></div>
               <div><Label>Sexo</Label>
-                <select className="field" value={r.sexo} onChange={(e) => set({ sexo: e.target.value })}>
+                <select aria-label="Sexo" className="field" value={r.sexo} onChange={(e) => set({ sexo: e.target.value })}>
                   <option value="">Selecione</option><option>Feminino</option><option>Masculino</option><option>Prefiro não informar</option>
                 </select><Erro msg={erros.sexo} /></div>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div><Label>Peso (kg)</Label><input className="field" inputMode="decimal" value={r.peso} onChange={(e) => set({ peso: e.target.value.replace(/[^\d,.]/g, "").slice(0, 5) })} /><Erro msg={erros.peso} /></div>
-              <div><Label>Altura (cm)</Label><input className="field" inputMode="numeric" value={r.altura} onChange={(e) => set({ altura: e.target.value.replace(/\D/g, "").slice(0, 3) })} /><Erro msg={erros.altura} /></div>
+              <div><Label>Peso (kg)</Label><input aria-label="Peso (kg)" className="field" inputMode="decimal" value={r.peso} onChange={(e) => set({ peso: e.target.value.replace(/[^\d,.]/g, "").slice(0, 5) })} /><Erro msg={erros.peso} /></div>
+              <div><Label>Altura (cm)</Label><input aria-label="Altura (cm)" className="field" inputMode="numeric" value={r.altura} onChange={(e) => set({ altura: e.target.value.replace(/\D/g, "").slice(0, 3) })} /><Erro msg={erros.altura} /></div>
             </div>
-            <div><Label>WhatsApp com DDD</Label><input className="field" inputMode="tel" placeholder="(11) 91234-5678" value={r.whatsapp} onChange={(e) => set({ whatsapp: mascaraWhatsapp(e.target.value) })} /><Erro msg={erros.whatsapp} /></div>
+            <div><Label>WhatsApp com DDD</Label><input aria-label="WhatsApp com DDD" autoComplete="off" className="field" inputMode="tel" placeholder="(11) 91234-5678" value={r.whatsapp} onChange={(e) => set({ whatsapp: mascaraWhatsapp(e.target.value) })} /><Erro msg={erros.whatsapp} /></div>
           </div>
         )}
 
@@ -127,7 +128,7 @@ export function Questionario({ r, set, onVoltarInicio, onGerar, gerando }: Props
                   <Label>Marque as regiões</Label>
                   <div className="grid grid-cols-2 gap-2">
                     {REGIOES.map((g) => (
-                      <button key={g} type="button" className="chip" data-on={r.regioesLesao.includes(g)} onClick={() => set({ regioesLesao: toggle(r.regioesLesao, g) })}>{g}</button>
+                      <Button variant="choice" size="touch" key={g} type="button" data-on={r.regioesLesao.includes(g)} onClick={() => set({ regioesLesao: toggle(r.regioesLesao, g) })}>{g}</Button>
                     ))}
                   </div>
                   {r.regioesLesao.includes("Outra") && <input className="field mt-2" placeholder="Qual região?" maxLength={200} value={r.lesaoOutra} onChange={(e) => set({ lesaoOutra: e.target.value })} />}
@@ -143,8 +144,8 @@ export function Questionario({ r, set, onVoltarInicio, onGerar, gerando }: Props
               <Pergunta>Tem alguma condição de saúde?</Pergunta>
               <div className="grid grid-cols-2 gap-2">
                 {CONDICOES.map((c) => (
-                  <button key={c} type="button" className="chip" data-on={r.condicoes.includes(c)}
-                    onClick={() => set({ condicoes: c === "Nenhuma" ? (r.condicoes.includes("Nenhuma") ? [] : ["Nenhuma"]) : toggle(r.condicoes.filter((x) => x !== "Nenhuma"), c) })}>{c}</button>
+                  <Button variant="choice" size="touch" key={c} type="button" data-on={r.condicoes.includes(c)}
+                    onClick={() => set({ condicoes: c === "Nenhuma" ? (r.condicoes.includes("Nenhuma") ? [] : ["Nenhuma"]) : toggle(r.condicoes.filter((x) => x !== "Nenhuma"), c) })}>{c}</Button>
                 ))}
               </div>
               {r.condicoes.includes("Outra") && <input className="field mt-2" placeholder="Qual condição?" maxLength={200} value={r.condicaoOutra} onChange={(e) => set({ condicaoOutra: e.target.value })} />}
@@ -169,8 +170,8 @@ export function Questionario({ r, set, onVoltarInicio, onGerar, gerando }: Props
                 ["Condições", r.condicoes.map((x) => (x === "Outra" && r.condicaoOutra ? r.condicaoOutra : x)).join(", ")],
                 ...(r.dor ? [["Dor", r.dor]] : []),
               ].map(([k, v]) => (
-                <div key={k} className="flex justify-between gap-4 px-4 py-3">
-                  <span className="text-muted-foreground">{k}</span><span className="text-right font-medium">{v}</span>
+                <div key={k} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 px-4 py-3">
+                  <span className="text-muted-foreground">{k}</span><span className="min-w-0 break-words text-right font-medium">{v}</span>
                 </div>
               ))}
             </div>
@@ -184,11 +185,11 @@ export function Questionario({ r, set, onVoltarInicio, onGerar, gerando }: Props
 
       <div className="mt-8 space-y-3">
         {etapa < 4 ? (
-          <button className="btn-primary" disabled={!podeContinuar} onClick={continuar}>Continuar</button>
+          <Button variant="arena" size="touch" disabled={!podeContinuar} onClick={continuar}>Continuar</Button>
         ) : (
-          <button className="btn-primary" disabled={!r.consentimento || gerando} onClick={onGerar}>{gerando ? "Gerando..." : "Gerar meu treino"}</button>
+          <Button variant="arena" size="touch" disabled={!r.consentimento || gerando} onClick={onGerar}>{gerando ? "Gerando..." : "Gerar meu treino"}</Button>
         )}
-        <button className="w-full min-h-12 text-sm font-medium text-muted-foreground" onClick={voltar}>Voltar</button>
+        <Button variant="ghost" size="touch" className="w-full min-h-12 text-sm font-medium text-muted-foreground" onClick={voltar}>Voltar</Button>
         <p className="text-center text-xs text-muted-foreground">
           <Link to="/privacidade" className="underline">Política de privacidade (LGPD)</Link>
         </p>

@@ -1,32 +1,15 @@
-import { useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
-import { Check, Download, MessageCircle } from "lucide-react";
+import { Check, Download } from "lucide-react";
 import logo from "@/assets/arena-logo.png";
-import { gerarPdf, blobParaBase64, baixarBlob } from "@/lib/pdf";
-import { mascaraWhatsapp, soDigitos, whatsappValido, type Treino } from "@/lib/treino";
-import { enviarTreinoWhatsapp } from "@/lib/whatsapp.functions";
+import { gerarPdf, baixarBlob } from "@/lib/pdf";
+import { type Treino } from "@/lib/treino";
 
-type Props = { treino: Treino; nome: string; whatsapp: string; onProximo: () => void };
+type Props = { treino: Treino; nome: string; onProximo: () => void };
 
-export function Resultado({ treino, nome, whatsapp, onProximo }: Props) {
-  const [tel, setTel] = useState(whatsapp);
-  const [status, setStatus] = useState<"idle" | "enviando" | "ok" | "erro">("idle");
-  const enviar = useServerFn(enviarTreinoWhatsapp);
+export function Resultado({ treino, nome, onProximo }: Props) {
   const arquivo = `treino-arena-${(nome.split(" ")[0] ?? "aluno").toLowerCase().normalize("NFD").replace(/[^a-z]/g, "")}.pdf`;
 
   const baixar = async () => baixarBlob(await gerarPdf(treino, nome, logo), arquivo);
-
-  const enviarWhats = async () => {
-    setStatus("enviando");
-    try {
-      const pdf = await gerarPdf(treino, nome, logo);
-      const res = await enviar({ data: { telefone: soDigitos(tel), nome, pdfBase64: await blobParaBase64(pdf), arquivo } });
-      setStatus(res.ok ? "ok" : "erro");
-    } catch {
-      setStatus("erro");
-    }
-  };
 
   return (
     <div className="phone-page mx-auto flex min-h-dvh max-w-md flex-col items-center text-center">
@@ -41,14 +24,7 @@ export function Resultado({ treino, nome, whatsapp, onProximo }: Props) {
       )}
 
       <div className="mt-8 w-full space-y-3 text-left">
-        <label className="block text-sm font-medium text-muted-foreground">Confirme o WhatsApp do aluno</label>
-        <input aria-label="WhatsApp do aluno" autoComplete="off" className="field" inputMode="tel" value={tel} onChange={(e) => { setTel(mascaraWhatsapp(e.target.value)); setStatus("idle"); }} />
-        <Button variant="arena" size="touch" disabled={!whatsappValido(tel) || status === "enviando" || status === "ok"} onClick={enviarWhats}>
-          <MessageCircle aria-hidden="true" />
-          {status === "enviando" ? "Enviando..." : status === "ok" ? "Enviado no WhatsApp ✓" : "Receber treino no WhatsApp"}
-        </Button>
-        {status === "erro" && <p className="text-center text-sm font-medium text-destructive">Não foi possível enviar. Baixe o PDF.</p>}
-        <Button variant="arenaOutline" size="touch" onClick={baixar}><Download aria-hidden="true" />Baixar PDF</Button>
+        <Button variant="arena" size="touch" onClick={baixar}><Download aria-hidden="true" />Baixar PDF</Button>
       </div>
 
       <Button variant="ghost" size="touch" className="mt-6 min-h-12 font-semibold text-primary" onClick={onProximo}>Atender próximo aluno</Button>

@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
-import logo from "@/assets/arena-logo.png";
+import { ArrowLeft, ArrowRight, Check, LoaderCircle, ShieldCheck } from "lucide-react";
+import { ArenaHeader } from "@/components/arena/ArenaHeader";
 import {
   CONDICOES, FREQUENCIAS, OBJETIVOS, REGIOES, TEMPOS,
   mascaraWhatsapp, whatsappValido, type Respostas,
@@ -28,7 +29,7 @@ function Opcoes({ opcoes, valor, onChange, cols = 1 }: { opcoes: string[]; valor
   return (
     <div className={cols === 2 ? "grid grid-cols-2 gap-2" : cols === 4 ? "grid grid-cols-2 gap-2 min-[360px]:grid-cols-4" : "grid gap-2"}>
       {opcoes.map((o) => (
-        <Button variant="choice" size="touch" key={o} type="button" data-on={valor === o} onClick={() => onChange(o)}>{o}</Button>
+        <Button variant="choice" size="touch" key={o} type="button" aria-pressed={valor === o} data-on={valor === o} onClick={() => onChange(o)} className="justify-between gap-3 px-4"><span>{o}</span><span className="grid h-5 w-5 shrink-0 place-items-center rounded-full border border-current">{valor === o && <Check className="h-3 w-3" />}</span></Button>
       ))}
     </div>
   );
@@ -79,19 +80,23 @@ export function Questionario({ r, set, onVoltarInicio, onGerar, gerando }: Props
   const toggle = (lista: string[], v: string) => (lista.includes(v) ? lista.filter((x) => x !== v) : [...lista, v]);
 
   return (
-    <div className="phone-page mx-auto flex min-h-dvh max-w-md flex-col">
-      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-        <img src={logo} alt="Arena Fitness" className="h-10 w-auto" />
-        <span className="shrink-0 text-sm text-muted-foreground">Etapa {etapa} de 4</span>
-      </header>
-      <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-muted">
-        <div className="h-full rounded-full bg-primary transition-all duration-500" style={{ width: `${etapa * 25}%` }} />
-      </div>
+    <div className="min-h-dvh">
+      <ArenaHeader compact />
+      <div className="phone-page mx-auto grid max-w-5xl gap-8 md:grid-cols-[220px_minmax(0,1fr)] md:gap-16 md:py-12">
+      <aside>
+        <p className="mb-5 hidden text-xs font-semibold uppercase text-muted-foreground md:block">Seu ponto de partida</p>
+        <nav aria-label="Etapas do questionário" className="flex justify-between gap-2 md:flex-col md:gap-6">
+          {["Seus dados", "Experiência", "Saúde", "Confirmação"].map((titulo, i) => <div key={titulo} className="flex items-center gap-2 md:gap-3"><span className="step-marker" data-active={etapa === i + 1} data-done={etapa > i + 1}>{etapa > i + 1 ? <Check className="h-4 w-4" /> : `0${i + 1}`}</span><span className={`hidden text-sm min-[420px]:block ${etapa === i + 1 ? "font-semibold text-foreground" : "text-muted-foreground"}`}>{titulo}</span></div>)}
+        </nav>
+        <p className="mt-10 hidden text-sm leading-relaxed text-muted-foreground md:block"><ShieldCheck className="mb-3 h-5 w-5 text-primary" />Seus dados de saúde são exclusivos da equipe ARENA.</p>
+      </aside>
+      <div className="flex min-w-0 flex-col">
+      <p className="mb-3 text-xs font-semibold uppercase text-primary">Questionário · Etapa {etapa} de 4</p>
 
-      <main key={etapa} className="animate-rise mt-7 flex-1">
+      <main key={etapa} className="animate-rise flex-1">
         {etapa === 1 && (
           <div className="space-y-4">
-            <h1 className="font-display text-4xl">Seus dados</h1>
+            <div className="form-heading"><h1>Seus dados</h1><p className="mt-2 text-sm text-muted-foreground">Vamos conhecer você.</p></div>
             <div><Label>Nome completo</Label><input aria-label="Nome completo" className="field" autoComplete="off" autoCapitalize="words" value={r.nome} maxLength={120} onChange={(e) => set({ nome: e.target.value })} /><Erro msg={erros.nome} /></div>
             <div className="grid grid-cols-2 gap-3">
               <div><Label>Idade</Label><input aria-label="Idade" className="field" inputMode="numeric" value={r.idade} onChange={(e) => set({ idade: e.target.value.replace(/\D/g, "").slice(0, 3) })} /><Erro msg={erros.idade} /></div>
@@ -110,7 +115,7 @@ export function Questionario({ r, set, onVoltarInicio, onGerar, gerando }: Props
 
         {etapa === 2 && (
           <div className="space-y-7">
-            <h1 className="font-display text-4xl">Experiência</h1>
+            <div className="form-heading"><h1>Sua experiência</h1><p className="mt-2 text-sm text-muted-foreground">Seu ritmo, seu objetivo, seu treino.</p></div>
             <div><Pergunta>Há quanto tempo você treina?</Pergunta><Opcoes opcoes={TEMPOS} valor={r.tempoTreino} onChange={(v) => set({ tempoTreino: v })} /></div>
             <div><Pergunta>Quantas vezes por semana você consegue treinar?</Pergunta><Opcoes cols={4} opcoes={FREQUENCIAS} valor={r.frequencia} onChange={(v) => set({ frequencia: v })} /></div>
             <div><Pergunta>Qual é o seu objetivo principal?</Pergunta><Opcoes opcoes={OBJETIVOS} valor={r.objetivo} onChange={(v) => set({ objetivo: v })} /></div>
@@ -119,7 +124,7 @@ export function Questionario({ r, set, onVoltarInicio, onGerar, gerando }: Props
 
         {etapa === 3 && (
           <div className="space-y-7">
-            <h1 className="font-display text-4xl">Saúde</h1>
+            <div className="form-heading"><h1>Sua saúde importa</h1><p className="mt-2 text-sm text-muted-foreground">Um ponto de partida com mais cuidado.</p></div>
             <div>
               <Pergunta>Você tem alguma lesão?</Pergunta>
               <SimNao valor={r.temLesao} onChange={(v) => set({ temLesao: v, ...(v ? {} : { regioesLesao: [], lesaoOutra: "" }) })} />
@@ -144,7 +149,7 @@ export function Questionario({ r, set, onVoltarInicio, onGerar, gerando }: Props
               <Pergunta>Tem alguma condição de saúde?</Pergunta>
               <div className="grid grid-cols-2 gap-2">
                 {CONDICOES.map((c) => (
-                  <Button variant="choice" size="touch" key={c} type="button" data-on={r.condicoes.includes(c)}
+                  <Button variant="choice" size="touch" key={c} type="button" aria-pressed={r.condicoes.includes(c)} data-on={r.condicoes.includes(c)}
                     onClick={() => set({ condicoes: c === "Nenhuma" ? (r.condicoes.includes("Nenhuma") ? [] : ["Nenhuma"]) : toggle(r.condicoes.filter((x) => x !== "Nenhuma"), c) })}>{c}</Button>
                 ))}
               </div>
@@ -159,8 +164,8 @@ export function Questionario({ r, set, onVoltarInicio, onGerar, gerando }: Props
 
         {etapa === 4 && (
           <div className="space-y-5">
-            <h1 className="font-display text-4xl">Confirme suas respostas</h1>
-            <div className="card-dark divide-y divide-border text-sm">
+            <div className="form-heading"><h1>Confirme suas respostas</h1><p className="mt-2 text-sm text-muted-foreground">Tudo certo para começar?</p></div>
+            <div className="divide-y divide-border border-y border-border text-sm">
               {[
                 ["Nome", r.nome], ["Idade", `${r.idade} anos`], ["Sexo", r.sexo],
                 ["Peso / altura", `${r.peso} kg • ${r.altura} cm`], ["WhatsApp", r.whatsapp],
@@ -185,14 +190,16 @@ export function Questionario({ r, set, onVoltarInicio, onGerar, gerando }: Props
 
       <div className="mt-8 space-y-3">
         {etapa < 4 ? (
-          <Button variant="arena" size="touch" disabled={!podeContinuar} onClick={continuar}>Continuar</Button>
+          <Button variant="arena" size="touch" className="justify-between px-5" disabled={!podeContinuar} onClick={continuar}>Continuar <ArrowRight /></Button>
         ) : (
-          <Button variant="arena" size="touch" disabled={!r.consentimento || gerando} onClick={onGerar}>{gerando ? "Gerando..." : "Gerar meu treino"}</Button>
+          <Button variant="arena" size="touch" className="justify-between px-5" disabled={!r.consentimento || gerando} onClick={onGerar}>{gerando ? "Gerando..." : "Gerar meu treino"}{gerando ? <LoaderCircle className="animate-spin" /> : <ArrowRight />}</Button>
         )}
-        <Button variant="ghost" size="touch" className="w-full min-h-12 text-sm font-medium text-muted-foreground" onClick={voltar}>Voltar</Button>
+        <Button variant="ghost" size="touch" className="w-full min-h-12 text-sm font-medium text-muted-foreground hover:bg-surface-hover hover:text-foreground" onClick={voltar}><ArrowLeft />Voltar</Button>
         <p className="text-center text-xs text-muted-foreground">
           <Link to="/privacidade" className="underline">Política de privacidade (LGPD)</Link>
         </p>
+      </div>
+      </div>
       </div>
     </div>
   );

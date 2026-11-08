@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import logo from "@/assets/arena-logo.png";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { ArenaHeader } from "@/components/arena/ArenaHeader";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/privacidade")({
   head: () => ({
@@ -26,19 +28,24 @@ const secoes: [string, string][] = [
 
 function Privacidade() {
   return (
-    <div className="phone-page mx-auto max-w-md">
-      <img src={logo} alt="Arena Fitness" className="h-10 w-auto" />
-      <h1 className="font-display mt-6 text-4xl">Política de privacidade</h1>
-      <p className="mt-2 text-sm text-muted-foreground">Lei Geral de Proteção de Dados (Lei 13.709/2018)</p>
-      <div className="mt-6 space-y-3">
-        {secoes.map(([t, d]) => (
-          <section key={t} className="card-dark p-4">
-            <h2 className="font-semibold text-primary">{t}</h2>
-            <p className="mt-1 text-sm text-muted-foreground">{d}</p>
+    <div className="min-h-dvh">
+      <ArenaHeader compact />
+      <div className="phone-page mx-auto max-w-3xl sm:py-12">
+      <Button variant="ghost" asChild className="mb-7 px-0 text-muted-foreground hover:bg-transparent hover:text-foreground"><Link to="/"><ArrowLeft />Voltar ao início</Link></Button>
+      <p className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase text-primary"><ShieldCheck className="h-4 w-4" />Transparência e cuidado</p>
+      <h1 className="font-display text-4xl sm:text-6xl">Política de privacidade</h1>
+      <p className="mt-3 text-sm text-muted-foreground">Lei Geral de Proteção de Dados (Lei 13.709/2018)</p>
+      <div className="mt-8 border-t border-border">
+        {secoes.map(([t, d], i) => (
+          <section key={t} className="grid grid-cols-[28px_minmax(0,1fr)] gap-3 border-b border-border py-6 sm:grid-cols-[44px_minmax(0,1fr)] sm:gap-6">
+            <span className="font-display text-2xl text-primary">0{i + 1}</span>
+            <div><h2 className="text-lg font-semibold">{t}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">{d}</p></div>
           </section>
         ))}
       </div>
-      <Link to="/" className="btn-primary mt-8">Voltar ao início</Link>
+      <Button variant="arenaOutline" size="touch" asChild className="mt-8"><Link to="/"><ArrowLeft />Voltar ao início</Link></Button>
+      </div>
     </div>
   );
 }

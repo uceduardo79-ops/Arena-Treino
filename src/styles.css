@@ -130,7 +130,20 @@
 .step-marker { display: flex; align-items: center; justify-content: center; height: 2rem; width: 2rem; flex-shrink: 0; border: 1px solid var(--border); border-radius: 50%; color: var(--muted-foreground); font-size: 0.75rem; font-weight: 600; }
 .step-marker[data-active="true"] { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
 .step-marker[data-done="true"] { border-color: var(--primary); color: var(--primary); }
+.arena-principles { background: var(--primary); color: var(--primary-foreground); border-block: 1px solid var(--primary); }
+.arena-principle { position: relative; display: flex; align-items: center; gap: 1rem; min-width: 0; padding: 1.75rem 1.25rem; border-left: 1px solid color-mix(in oklab, var(--primary-foreground) 22%, transparent); }
+.arena-principle:first-child { border-left: 0; padding-left: 0; }
+.arena-principle-number { flex-shrink: 0; font-family: var(--font-display); font-size: 4.5rem; line-height: 1; color: transparent; -webkit-text-stroke: 1px var(--primary-foreground); }
+.arena-principle-slash { position: absolute; right: 0.5rem; top: 1rem; width: 0.25rem; height: 0.9rem; background: var(--primary-foreground); transform: skewX(-24deg); }
+@media (max-width: 767px) and (min-width: 640px) {
+  .arena-principle { gap: 0.6rem; padding-inline: 0.75rem; }
+  .arena-principle-number { font-size: 3rem; }
+  .arena-principle h2 { font-size: 1.875rem; }
+}
 @media (max-width: 639px) {
+  .arena-principle { padding: 1.25rem 0; border-left: 0; border-top: 1px solid color-mix(in oklab, var(--primary-foreground) 22%, transparent); gap: 1.25rem; }
+  .arena-principle:first-child { border-top: 0; }
+  .arena-principle-number { width: 3.5rem; font-size: 3.5rem; }
   .welcome-hero { min-height: 510px; height: calc(100svh - 170px); }
   .welcome-image { object-position: 62% center; }
   .welcome-hero::before { background: color-mix(in oklab, var(--background) 65%, transparent); }

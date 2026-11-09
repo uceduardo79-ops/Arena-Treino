@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
-import { ArrowRight, ClipboardList, Dumbbell, ShieldCheck } from "lucide-react";
+import { ArrowRight, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import gym from "@/assets/arena-fitness-interior.jpeg.asset.json";
 import { ArenaHeader } from "@/components/arena/ArenaHeader";
@@ -110,13 +110,13 @@ function Index() {
             </div>
           </div>
         </section>
-        <section className="border-y border-border bg-surface">
-          <div className="mx-auto grid max-w-6xl grid-cols-3 px-5 py-7 sm:gap-8 sm:px-6 sm:py-9">
+        <section className="arena-principles" aria-label="Perfil, objetivo e cuidado">
+          <div className="mx-auto grid max-w-6xl grid-cols-1 px-5 sm:grid-cols-3 sm:px-6">
             {[
-              { icon: ClipboardList, number: "01", title: "Seu perfil", detail: "Dados e experiência" },
-              { icon: Dumbbell, number: "02", title: "Seu objetivo", detail: "Um treino para você" },
-              { icon: ShieldCheck, number: "03", title: "Seu cuidado", detail: "Saúde em primeiro lugar" },
-            ].map(({ icon: Icon, number, title, detail }) => <div key={number} className="flex min-w-0 flex-col gap-3 border-l border-border pl-3 first:border-l-0 first:pl-0 sm:flex-row sm:items-center sm:gap-4 sm:pl-8"><Icon className="h-5 w-5 shrink-0 text-primary sm:h-6 sm:w-6" /><div><p className="text-sm font-semibold sm:text-base">{title}</p><p className="mt-1 hidden text-sm text-muted-foreground sm:block">{detail}</p></div><span className="ml-auto hidden font-display text-3xl text-muted-foreground/40 lg:block">{number}</span></div>)}
+              { number: "01", title: "Seu perfil", detail: "Dados e experiência" },
+              { number: "02", title: "Seu objetivo", detail: "Um treino para você" },
+              { number: "03", title: "Seu cuidado", detail: "Saúde em primeiro lugar" },
+            ].map(({ number, title, detail }) => <div key={number} className="arena-principle"><span className="arena-principle-number" aria-hidden="true">{number}</span><div className="min-w-0"><h2 className="font-display text-3xl uppercase leading-none sm:text-4xl">{title}</h2><p className="mt-2 text-sm font-medium">{detail}</p></div><span className="arena-principle-slash" aria-hidden="true" /></div>)}
           </div>
         </section>
       </main>

@@ -113,10 +113,10 @@ function Index() {
         <section className="arena-principles" aria-label="Perfil, objetivo e cuidado">
           <div className="mx-auto grid max-w-6xl grid-cols-1 px-5 sm:grid-cols-3 sm:px-6">
             {[
-              { number: "01", title: "Seu perfil", detail: "Dados e experiência" },
-              { number: "02", title: "Seu objetivo", detail: "Um treino para você" },
-              { number: "03", title: "Seu cuidado", detail: "Saúde em primeiro lugar" },
-            ].map(({ number, title, detail }) => <div key={number} className="arena-principle"><span className="arena-principle-number" aria-hidden="true">{number}</span><div className="min-w-0"><h2 className="font-display text-3xl uppercase leading-none sm:text-4xl">{title}</h2><p className="mt-2 text-sm font-medium">{detail}</p></div><span className="arena-principle-slash" aria-hidden="true" /></div>)}
+              { title: "Seu perfil", detail: "Dados e experiência" },
+              { title: "Seu objetivo", detail: "Um treino para você" },
+              { title: "Seu cuidado", detail: "Saúde em primeiro lugar" },
+            ].map(({ title, detail }) => <div key={title} className="arena-principle"><div className="min-w-0"><h2 className="text-base font-semibold leading-snug">{title}</h2><p className="mt-1 text-sm text-muted-foreground">{detail}</p></div></div>)}
           </div>
         </section>
       </main>

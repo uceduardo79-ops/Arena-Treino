@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowRight, ClipboardList, Dumbbell, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import gym from "@/assets/arena-gym.jpg";
+import gym from "@/assets/arena-fitness-interior.jpeg.asset.json";
 import { ArenaHeader } from "@/components/arena/ArenaHeader";
 import { supabase } from "@/integrations/supabase/client";
 import { Questionario } from "@/components/arena/Questionario";
@@ -98,7 +98,7 @@ function Index() {
       <ArenaHeader />
       <main>
         <section className="welcome-hero flex items-center">
-          <img src={gym} alt="Ambiente de musculação ilustrativo, com pesos e equipamentos" width={1536} height={1024} className="welcome-image" />
+          <img src={gym.url} alt="Equipamentos de musculação da Arena Fitness" width={1600} height={1066} className="welcome-image" />
           <div className="mx-auto w-full max-w-6xl px-5 py-12 sm:px-6">
             <div className="animate-rise max-w-lg">
               <p className="mb-5 flex items-center gap-3 text-xs font-semibold uppercase text-primary"><span className="h-px w-8 bg-primary" />Seu treino começa aqui</p>

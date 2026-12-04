@@ -18,7 +18,7 @@ export const Route = createFileRoute("/privacidade")({
 });
 
 const secoes: [string, string][] = [
-  ["Quais dados coletamos", "Nome, idade, sexo, peso, altura, WhatsApp e informações sobre experiência de treino, objetivo, lesões, limitações de movimento, condições de saúde e dores relatadas."],
+  ["Quais dados coletamos", "Nome, idade, sexo, peso, altura, telefone para contato e informações sobre experiência de treino, objetivo, lesões, limitações de movimento, condições de saúde e dores relatadas."],
   ["Para que usamos", "Exclusivamente para montar seu treino provisório em PDF e permitir que o professor da Arena Fitness prepare seu treino definitivo com segurança."],
   ["Base legal", "Dados de saúde são dados sensíveis (art. 11 da LGPD). Só os tratamos com o seu consentimento, dado por você no questionário."],
   ["Quem tem acesso", "Somente a equipe da Arena Fitness. Os dados não ficam visíveis no celular da recepção depois do atendimento e não são vendidos nem compartilhados para publicidade."],

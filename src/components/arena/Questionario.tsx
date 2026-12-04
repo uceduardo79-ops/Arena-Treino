@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, Check, LoaderCircle, ShieldCheck } from "lucide-
 import { ArenaHeader } from "@/components/arena/ArenaHeader";
 import {
   CONDICOES, FREQUENCIAS, OBJETIVOS, REGIOES, TEMPOS,
-  mascaraWhatsapp, whatsappValido, type Respostas,
+  type Respostas,
 } from "@/lib/treino";
 
 type Props = {
@@ -44,7 +44,7 @@ function SimNao({ valor, onChange }: { valor: boolean | null; onChange: (v: bool
 }
 
 function validarEtapa1(r: Respostas) {
-  const e: Partial<Record<"nome"|"idade"|"sexo"|"peso"|"altura"|"whatsapp", string>> = {};
+  const e: Partial<Record<"nome"|"idade"|"sexo"|"peso"|"altura", string>> = {};
   if (r.nome.trim().split(/\s+/).length < 2 || r.nome.trim().length > 120) e.nome = "Informe nome e sobrenome.";
   const idade = Number(r.idade);
   if (!Number.isInteger(idade) || idade < 12 || idade > 100) e.idade = "Idade entre 12 e 100 anos.";
@@ -53,13 +53,12 @@ function validarEtapa1(r: Respostas) {
   if (!(peso >= 30 && peso <= 300)) e.peso = "Peso entre 30 e 300 kg.";
   const alt = Number(r.altura);
   if (!(alt >= 120 && alt <= 230)) e.altura = "Altura entre 120 e 230 cm.";
-  if (!whatsappValido(r.whatsapp)) e.whatsapp = "Telefone com DDD, ex.: (11) 91234-5678.";
   return e;
 }
 
 export function Questionario({ r, set, onVoltarInicio, onGerar, gerando }: Props) {
   const [etapa, setEtapa] = useState(1);
-  const [erros, setErros] = useState<Partial<Record<"nome"|"idade"|"sexo"|"peso"|"altura"|"whatsapp", string>>>({});
+  const [erros, setErros] = useState<Partial<Record<"nome"|"idade"|"sexo"|"peso"|"altura", string>>>({});
 
   const podeContinuar =
     etapa === 2 ? !!(r.tempoTreino && r.frequencia && r.objetivo) :
@@ -109,7 +108,6 @@ export function Questionario({ r, set, onVoltarInicio, onGerar, gerando }: Props
               <div><Label>Peso (kg)</Label><input aria-label="Peso (kg)" className="field" inputMode="decimal" value={r.peso} onChange={(e) => set({ peso: e.target.value.replace(/[^\d,.]/g, "").slice(0, 5) })} /><Erro msg={erros.peso} /></div>
               <div><Label>Altura (cm)</Label><input aria-label="Altura (cm)" className="field" inputMode="numeric" value={r.altura} onChange={(e) => set({ altura: e.target.value.replace(/\D/g, "").slice(0, 3) })} /><Erro msg={erros.altura} /></div>
             </div>
-            <div><Label>Telefone para contato</Label><input aria-label="Telefone para contato" autoComplete="off" className="field" inputMode="tel" placeholder="(11) 91234-5678" value={r.whatsapp} onChange={(e) => set({ whatsapp: mascaraWhatsapp(e.target.value) })} /><Erro msg={erros.whatsapp} /></div>
           </div>
         )}
 
@@ -168,7 +166,7 @@ export function Questionario({ r, set, onVoltarInicio, onGerar, gerando }: Props
             <div className="divide-y divide-border border-y border-border text-sm">
               {[
                 ["Nome", r.nome], ["Idade", `${r.idade} anos`], ["Sexo", r.sexo],
-                ["Peso / altura", `${r.peso} kg • ${r.altura} cm`], ["Telefone", r.whatsapp],
+                ["Peso / altura", `${r.peso} kg • ${r.altura} cm`],
                 ["Experiência", r.tempoTreino], ["Frequência", `${r.frequencia}x por semana`], ["Objetivo", r.objetivo],
                 ["Lesões", r.temLesao ? r.regioesLesao.map((x) => (x === "Outra" && r.lesaoOutra ? r.lesaoOutra : x)).join(", ") : "Nenhuma"],
                 ["Limitação", r.temDeficiencia ? r.deficienciaDescricao || "Sim" : "Não"],

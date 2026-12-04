@@ -15,7 +15,6 @@ export type Respostas = {
   sexo: string;
   peso: string;
   altura: string;
-  whatsapp: string;
   tempoTreino: string;
   frequencia: string;
   objetivo: string;
@@ -31,7 +30,7 @@ export type Respostas = {
 };
 
 export const respostasVazias = (): Respostas => ({
-  nome: "", idade: "", sexo: "", peso: "", altura: "", whatsapp: "",
+  nome: "", idade: "", sexo: "", peso: "", altura: "",
   tempoTreino: "", frequencia: "", objetivo: "",
   temLesao: null, regioesLesao: [], lesaoOutra: "",
   temDeficiencia: null, deficienciaDescricao: "",
@@ -225,19 +224,4 @@ export function gerarTreino(r: Respostas, catalogo: Exercicio[]): Treino {
   });
 
   return { nivel, objetivo: r.objetivo, conservador, prioridade: conservador, dias };
-}
-
-export function soDigitos(v: string) { return v.replace(/\D/g, ""); }
-
-export function mascaraWhatsapp(v: string) {
-  const d = soDigitos(v).slice(0, 11);
-  if (d.length <= 2) return d.length ? `(${d}` : "";
-  if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
-  if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
-  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
-}
-
-export function whatsappValido(v: string) {
-  const d = soDigitos(v);
-  return /^[1-9][1-9]9\d{8}$/.test(d);
 }

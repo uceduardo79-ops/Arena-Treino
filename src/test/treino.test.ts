@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calcularNivel, exerciciosSeguros, gerarTreino, respostasVazias, whatsappValido, type Exercicio } from "@/lib/treino";
+import { calcularNivel, exerciciosSeguros, gerarTreino, respostasVazias, type Exercicio } from "@/lib/treino";
 
 const cat: Exercicio[] = [
   { id: "agachamento-livre", nome: "Agachamento", grupo: "pernas", tipo: "livre", regiao_trabalhada: "", contraindicado_para: ["joelho", "lombar"] },
@@ -29,10 +29,6 @@ describe("regras do treino", () => {
     const t = gerarTreino({ ...respostasVazias(), tempoTreino: "Mais de 3 anos", frequencia: "5 ou mais", condicoes: ["Hipertensão"] }, cat);
     expect(t.conservador).toBe(true);
     expect(t.prioridade).toBe(true);
-  });
-  it("WhatsApp com DDD", () => {
-    expect(whatsappValido("(11) 91234-5678")).toBe(true);
-    expect(whatsappValido("91234-5678")).toBe(false);
   });
 });
 

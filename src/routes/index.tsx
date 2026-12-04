@@ -7,7 +7,7 @@ import { ArenaHeader } from "@/components/arena/ArenaHeader";
 import { supabase } from "@/integrations/supabase/client";
 import { Questionario } from "@/components/arena/Questionario";
 import { Resultado } from "@/components/arena/Resultado";
-import { gerarTreino, respostasVazias, soDigitos, type Exercicio, type Respostas, type Treino } from "@/lib/treino";
+import { gerarTreino, respostasVazias, type Exercicio, type Respostas, type Treino } from "@/lib/treino";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -56,7 +56,7 @@ function Index() {
       const alunoId = crypto.randomUUID();
       const a = await supabase.from("alunos").insert({
         id: alunoId, nome: r.nome.trim(), idade: Number(r.idade), sexo: r.sexo,
-        peso: Number(r.peso.replace(",", ".")), altura: Number(r.altura), whatsapp: soDigitos(r.whatsapp),
+        peso: Number(r.peso.replace(",", ".")), altura: Number(r.altura),
         nivel: t.nivel, prioridade: t.prioridade, consentimento_lgpd: r.consentimento,
       });
       if (a.error) throw a.error;

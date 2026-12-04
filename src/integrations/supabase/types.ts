@@ -26,7 +26,7 @@ export type Database = {
           peso: number
           prioridade: boolean
           sexo: string
-          whatsapp: string
+          whatsapp: string | null
         }
         ComputedFields: never
         Insert: {
@@ -40,7 +40,7 @@ export type Database = {
           peso: number
           prioridade?: boolean
           sexo: string
-          whatsapp: string
+          whatsapp?: string | null
         }
         Update: {
           altura?: number
@@ -53,7 +53,7 @@ export type Database = {
           peso?: number
           prioridade?: boolean
           sexo?: string
-          whatsapp?: string
+          whatsapp?: string | null
         }
         Relationships: []
       }

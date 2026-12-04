@@ -22,6 +22,13 @@
       "when": 1794231957953,
       "tag": "0002_tighten_reception_insert_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796378675658,
+      "tag": "0003_alunos_sem_telefone",
+      "breakpoints": true
     }
   ]
 }

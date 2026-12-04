@@ -103,13 +103,13 @@ export function escolherInferior(seguros: Exercicio[], n: number, nivel: Nivel, 
   let ordem: string[];
   if (joelho) ordem = ["quadril", "gluteo", "joelho", "gluteo", "quadril", "panturrilha"]; // posterior chain first, knee work partial range
   else if (lombar) ordem = ["joelho", "gluteo", "quadril", "gluteo", "joelho", "panturrilha"]; // machines with support
-  else if (nv === 0) ordem = ["joelho", "gluteo", "quadril", "panturrilha"];
+  else if (nv === 0) ordem = ["joelho", "quadril", "gluteo", "panturrilha"];
   else if (nv === 1) ordem = ["joelho", "quadril", "gluteo", "joelho", "panturrilha"];
   else ordem = ["joelho", "quadril", "unilateral", "gluteo", "joelho", "quadril", "panturrilha"];
 
   const pool = seguros.filter((e) => e.grupo === "pernas" && (e.nivel_min ?? 0) <= nv);
   // More advanced students get the harder variation first; beginners the easiest.
-  const rank = (e: Exercicio) => (nv >= 2 ? -(e.nivel_min ?? 0) : (e.nivel_min ?? 0)) + (nv <= 1 && e.tipo === "maquina" ? -0.5 : 0);
+  const rank = (e: Exercicio) => (nv >= 2 ? -(e.nivel_min ?? 0) : (e.nivel_min ?? 0)) + (nv <= 1 && e.tipo === "maquina" ? -2 : 0);
   const sel: Exercicio[] = [];
   for (const pad of [...ordem, ...ordem]) {
     if (sel.length >= n) break;
@@ -132,6 +132,9 @@ function obsInferior(regioes: string[], nivel: Nivel, objetivos: string[]): stri
 }
 
 const SPLITS: Record<string, { titulo: string; grupos: [string, number][] }> = {
+  ADAPT_FULL: { titulo: "Adaptação — Corpo todo", grupos: [["pernas", 3], ["peito", 1], ["costas", 1], ["ombros", 1], ["core", 1]] },
+  ADAPT_SUP: { titulo: "Adaptação A — Superior", grupos: [["peito", 1], ["costas", 2], ["ombros", 1], ["bracos", 2]] },
+  ADAPT_INF: { titulo: "Adaptação B — Inferior e core", grupos: [["pernas", 4], ["core", 1]] },
   FULL: { titulo: "Corpo todo", grupos: [["pernas", 2], ["peito", 1], ["costas", 1], ["ombros", 1], ["core", 1]] },
   A: { titulo: "A — Peito, ombros e tríceps", grupos: [["peito", 3], ["ombros", 2], ["bracos", 1], ["core", 1]] },
   B: { titulo: "B — Costas e bíceps", grupos: [["costas", 3], ["bracos", 2], ["core", 1]] },
@@ -152,7 +155,8 @@ export function gerarTreino(r: Respostas, catalogo: Exercicio[]): Treino {
   const nivel: Nivel = conservador && (nivelBase === "Intermediário" || nivelBase === "Avançado") ? "Iniciante" : nivelBase;
   const regioes = r.temLesao ? r.regioesLesao.filter((x) => x !== "Outra") : [];
   const seguros = exerciciosSeguros(catalogo, regioes);
-  const freq = r.frequencia === "5 ou mais" ? 5 : Math.max(2, Number(r.frequencia) || 3);
+  const freq = r.frequencia === "5 ou mais" ? 5 : Math.min(5, Math.max(2, Number(r.frequencia) || 3));
+  const elegiveis = seguros.filter((e) => (e.nivel_min ?? 0) <= NIVEL_NUM[nivel]);
   const emagrecer = r.objetivos.includes("Emagrecer");
   const massa = r.objetivos.includes("Ganhar massa muscular");
   const preferirMaquina = nivel === "Adaptação" || nivel === "Iniciante" || conservador || regioes.includes("Lombar");
@@ -160,10 +164,12 @@ export function gerarTreino(r: Respostas, catalogo: Exercicio[]): Treino {
   let plano: string[];
   let series: number; let reps: string; let descanso: string;
   if (nivel === "Adaptação") {
-    plano = ["FULL", "CARDIO", "FULL", "CARDIO", "FULL"];
+    plano = freq >= 4 && !conservador
+      ? ["ADAPT_SUP", "ADAPT_INF", "ADAPT_SUP", "ADAPT_INF", "ADAPT_SUP"]
+      : ["ADAPT_FULL", "CARDIO", "ADAPT_FULL", "CARDIO", "ADAPT_FULL"];
     series = 2; reps = "12 a 15"; descanso = "90s";
   } else if (nivel === "Iniciante") {
-    plano = freq >= 4 ? ["A", "B", "C", "A", "B"] : ["FULL", "CARDIO", "FULL", "CARDIO", "FULL"];
+    plano = freq >= 4 && !conservador ? ["SUP", "INF", "SUP", "INF", "SUP"] : ["FULL", "CARDIO", "FULL", "CARDIO", "FULL"];
     series = 3; reps = "12 a 15"; descanso = "60 a 90s";
     if (conservador) series = 2;
   } else if (nivel === "Intermediário") {
@@ -176,7 +182,7 @@ export function gerarTreino(r: Respostas, catalogo: Exercicio[]): Treino {
   if (conservador) { reps = "12 a 15"; descanso = "90 a 120s"; }
 
   // Adjust to weekly frequency: extra days become active recovery.
-  const diasTreinoMax = nivel === "Adaptação" ? 3 : freq;
+  const diasTreinoMax = conservador ? Math.min(3, freq) : freq;
   let contagem = 0;
   plano = plano.map((p) => {
     if (p === "CARDIO") return p;
@@ -199,15 +205,16 @@ export function gerarTreino(r: Respostas, catalogo: Exercicio[]): Treino {
         observacao: "Intensidade leve: deve ser possível conversar durante a caminhada.",
       };
     }
-    const split = SPLITS[p]!;
+    const split = SPLITS[p];
+    if (!split) throw new Error(`Divisão de treino desconhecida: ${p}`);
     const usados = new Set<string>();
     const temInferior = split.grupos.some(([g]) => g === "pernas");
     const itens: ItemTreino[] = split.grupos.flatMap(([g, n]) =>
-      (g === "pernas" ? escolherInferior(seguros, n, nivel, usados, regioes) : escolher(seguros, g, n, usados, preferirMaquina)).map((e) => ({
+      (g === "pernas" ? escolherInferior(elegiveis, n, nivel, usados, regioes) : escolher(elegiveis, g, n, usados, preferirMaquina)).map((e) => ({
         nome: e.nome,
         series: e.grupo === "core" || e.grupo === "pernas" ? String(Math.min(series, MAX_SERIES_INFERIOR)) : String(series),
         repeticoes: e.id === "prancha" || e.id === "prancha-lateral" ? "30s" : e.grupo === "pernas" && e.padrao === "panturrilha" ? "15 a 20" : e.grupo === "pernas" && regioes.some((x) => ["Joelho", "Quadril", "Tornozelo"].includes(x)) ? "12 a 15" : reps,
-        descanso: emagrecer && !conservador ? "30 a 45s" : descanso,
+        descanso: emagrecer && !conservador && nivel !== "Adaptação" ? "30 a 45s" : descanso,
       })),
     );
     if (emagrecer) {
@@ -219,7 +226,11 @@ export function gerarTreino(r: Respostas, catalogo: Exercicio[]): Treino {
       dia: i + 1,
       titulo: split.titulo,
       itens,
-      observacao: temInferior && !conservador && (regioes.length > 0 || split.grupos.length <= 3) ? obsInferior(regioes, nivel, r.objetivos) : emagrecer && !conservador ? "Faça os exercícios em circuito, com pouco descanso entre eles." : conservador ? "Intensidade leve. Pare se sentir dor, tontura ou falta de ar." : undefined,
+      observacao: conservador
+        ? "Intensidade leve. Pare se sentir dor, tontura ou falta de ar."
+        : nivel === "Adaptação"
+          ? `Máquinas ou pesos leves, com ajuste e supervisão do professor. Movimento controlado, sem chegar à falha. Descanse 90s entre séries e evite treinar o mesmo grupo muscular em dias seguidos.${temInferior && regioes.length > 0 ? ` ${obsInferior(regioes, nivel, r.objetivos)}` : ""}`
+          : temInferior && (regioes.length > 0 || split.grupos.length <= 3) ? obsInferior(regioes, nivel, r.objetivos) : emagrecer ? "Faça os exercícios em circuito, com pouco descanso entre eles." : undefined,
     };
   });
 

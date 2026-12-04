@@ -20,10 +20,39 @@ describe("regras do treino", () => {
     const ids = exerciciosSeguros(cat, ["Lombar"]).map((e) => e.id);
     expect(ids).toEqual(["cadeira-flexora"]);
   });
-  it("nunca treinei = 3 dias de treino + 2 de caminhada", () => {
+  it("adaptação com cinco visitas alterna superior e inferior com duas séries", () => {
     const t = gerarTreino({ ...respostasVazias(), tempoTreino: "Nunca treinei", frequencia: "5 ou mais", condicoes: ["Nenhuma"] }, cat);
     expect(t.dias).toHaveLength(5);
+    expect(t.dias.map((d) => d.titulo)).toEqual(["Adaptação A — Superior", "Adaptação B — Inferior e core", "Adaptação A — Superior", "Adaptação B — Inferior e core", "Adaptação A — Superior"]);
+    const inferiores = t.dias.filter((d) => d.titulo.includes("Inferior"));
+    expect(inferiores.flatMap((d) => d.itens)).toHaveLength(2);
+    inferiores.flatMap((d) => d.itens).forEach((i) => expect(i.series).toBe("2"));
+  });
+  it.each(["2", "3", "4"])("adaptação respeita %s visitas de musculação", (frequencia) => {
+    const t = gerarTreino({ ...respostasVazias(), tempoTreino: "Nunca treinei", frequencia }, cat);
+    expect(t.dias.filter((d) => d.titulo !== "Caminhada e mobilidade")).toHaveLength(Number(frequencia));
+  });
+  it("adaptação prefere máquinas, exclui nível avançado e mantém 90s mesmo para emagrecer", () => {
+    const catalogo: Exercicio[] = [
+      { id: "supino-avancado", nome: "Supino avançado", grupo: "peito", tipo: "livre", regiao_trabalhada: "", contraindicado_para: [], nivel_min: 3 },
+      { id: "supino-halter", nome: "Supino com halteres", grupo: "peito", tipo: "livre", regiao_trabalhada: "", contraindicado_para: [], nivel_min: 0 },
+      { id: "supino-maquina", nome: "Supino na máquina", grupo: "peito", tipo: "maquina", regiao_trabalhada: "", contraindicado_para: [], nivel_min: 0 },
+    ];
+    const r = { ...respostasVazias(), tempoTreino: "Nunca treinei", frequencia: "5 ou mais", objetivos: ["Emagrecer"] };
+    const itens = gerarTreino(r, catalogo).dias.flatMap((d) => d.itens);
+    expect(itens.find((i) => i.nome === "Supino na máquina")).toMatchObject({ series: "2", repeticoes: "12 a 15", descanso: "90s" });
+    expect(itens.some((i) => i.nome === "Supino avançado")).toBe(false);
+    const semMaquina = gerarTreino(r, catalogo.filter((e) => e.tipo !== "maquina")).dias.flatMap((d) => d.itens);
+    expect(semMaquina.find((i) => i.nome === "Supino com halteres")?.series).toBe("2");
+  });
+  it("adaptação conservadora mantém três sessões e duas recuperações", () => {
+    const t = gerarTreino({ ...respostasVazias(), tempoTreino: "Nunca treinei", frequencia: "5 ou mais", condicoes: ["Hipertensão"] }, cat);
     expect(t.dias.filter((d) => d.titulo === "Caminhada e mobilidade")).toHaveLength(2);
+    expect(t.conservador).toBe(true);
+  });
+  it("iniciante com cinco visitas alterna superior e inferior", () => {
+    const t = gerarTreino({ ...respostasVazias(), tempoTreino: "Menos de 3 meses", frequencia: "5 ou mais" }, cat);
+    expect(t.dias.map((d) => d.titulo)).toEqual(["Superior", "Inferior e core", "Superior", "Inferior e core", "Superior"]);
   });
   it("hipertensão ativa modo conservador e prioridade", () => {
     const t = gerarTreino({ ...respostasVazias(), tempoTreino: "Mais de 3 anos", frequencia: "5 ou mais", condicoes: ["Hipertensão"] }, cat);
@@ -45,7 +74,8 @@ const pernas: Exercicio[] = [
 describe("treino de inferiores", () => {
   it("no máximo 3 séries para pernas, mesmo no avançado", () => {
     const t = gerarTreino({ ...respostasVazias(), tempoTreino: "Mais de 3 anos", frequencia: "5 ou mais", objetivos: ["Ganhar massa muscular"], condicoes: ["Nenhuma"] }, pernas);
-    const dia = t.dias.find((d) => d.titulo.includes("Pernas"))!;
+    const dia = t.dias.find((d) => d.titulo.includes("Pernas"));
+    if (!dia) throw new Error("Dia de pernas ausente");
     expect(dia.itens.length).toBeGreaterThan(0);
     dia.itens.forEach((i) => expect(Number(i.series)).toBeLessThanOrEqual(3));
   });
@@ -57,7 +87,8 @@ describe("treino de inferiores", () => {
     ];
     const t = gerarTreino({ ...respostasVazias(), tempoTreino: "3 a 12 meses", frequencia: "3", objetivos: ["Ganhar massa muscular", "Emagrecer"], condicoes: ["Nenhuma"] }, catalogo);
     expect(t.objetivo).toBe("Ganhar massa muscular + Emagrecer");
-    const dia = t.dias[0]!;
+    const dia = t.dias[0];
+    if (!dia) throw new Error("Primeiro dia ausente");
     expect(dia.itens.find((i) => i.nome === "Supino")?.series).toBe("4");
     expect(dia.itens.find((i) => i.nome === "Esteira (final do treino)")?.repeticoes).toBe("20 min");
     expect(dia.itens.find((i) => i.nome === "Supino")?.descanso).toBe("30 a 45s");

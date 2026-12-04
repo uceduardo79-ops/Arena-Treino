@@ -28,6 +28,7 @@ export type Database = {
           sexo: string
           whatsapp: string
         }
+        ComputedFields: never
         Insert: {
           altura: number
           consentimento_lgpd?: boolean
@@ -67,6 +68,7 @@ export type Database = {
           regiao_trabalhada: string
           tipo: string
         }
+        ComputedFields: never
         Insert: {
           contraindicado_para?: string[]
           grupo: string
@@ -106,6 +108,7 @@ export type Database = {
           tem_lesao: boolean
           tempo_treino: string
         }
+        ComputedFields: never
         Insert: {
           aluno_id: string
           condicao_outra?: string | null
@@ -156,8 +159,9 @@ export type Database = {
           modo_conservador: boolean
           nivel: string
           objetivo: string
-          treino: Json
+          treino: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           aluno_id: string
           created_at?: string
@@ -165,7 +169,7 @@ export type Database = {
           modo_conservador?: boolean
           nivel: string
           objetivo: string
-          treino: Json
+          treino: NonNullable<Json>
         }
         Update: {
           aluno_id?: string
@@ -174,7 +178,7 @@ export type Database = {
           modo_conservador?: boolean
           nivel?: string
           objetivo?: string
-          treino?: Json
+          treino?: NonNullable<Json>
         }
         Relationships: [
           {

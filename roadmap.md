@@ -1,4 +1,4 @@
-# Renovação visual ARENA
-- [x] Renovar início com imagem ilustrativa, identidade esportiva e acesso ao questionário.
-- [x] Refinar questionário, resultado e privacidade com um sistema visual consistente.
-- [x] Verificar fluxo completo, PDF e telas em celular e desktop.
+# Objetivos múltiplos
+- [x] Permitir escolher um ou mais objetivos no questionário e mostrar todos na confirmação.
+- [x] Combinar os objetivos escolhidos na geração do treino e no PDF.
+- [x] Testar as regras e o fluxo completo no celular.

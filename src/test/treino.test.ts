@@ -44,10 +44,23 @@ const pernas: Exercicio[] = [
 
 describe("treino de inferiores", () => {
   it("no máximo 3 séries para pernas, mesmo no avançado", () => {
-    const t = gerarTreino({ ...respostasVazias(), tempoTreino: "Mais de 3 anos", frequencia: "5 ou mais", objetivo: "Ganhar massa muscular", condicoes: ["Nenhuma"] }, pernas);
+    const t = gerarTreino({ ...respostasVazias(), tempoTreino: "Mais de 3 anos", frequencia: "5 ou mais", objetivos: ["Ganhar massa muscular"], condicoes: ["Nenhuma"] }, pernas);
     const dia = t.dias.find((d) => d.titulo.includes("Pernas"))!;
     expect(dia.itens.length).toBeGreaterThan(0);
     dia.itens.forEach((i) => expect(Number(i.series)).toBeLessThanOrEqual(3));
+  });
+  it("combina ganho de massa e emagrecimento quando ambos são escolhidos", () => {
+    const catalogo: Exercicio[] = [
+      ...pernas,
+      { id: "supino", nome: "Supino", grupo: "peito", tipo: "maquina", regiao_trabalhada: "", contraindicado_para: [] },
+      { id: "esteira", nome: "Esteira", grupo: "cardio", tipo: "cardio", regiao_trabalhada: "", contraindicado_para: [] },
+    ];
+    const t = gerarTreino({ ...respostasVazias(), tempoTreino: "3 a 12 meses", frequencia: "3", objetivos: ["Ganhar massa muscular", "Emagrecer"], condicoes: ["Nenhuma"] }, catalogo);
+    expect(t.objetivo).toBe("Ganhar massa muscular + Emagrecer");
+    const dia = t.dias[0]!;
+    expect(dia.itens.find((i) => i.nome === "Supino")?.series).toBe("4");
+    expect(dia.itens.find((i) => i.nome === "Esteira (final do treino)")?.repeticoes).toBe("20 min");
+    expect(dia.itens.find((i) => i.nome === "Supino")?.descanso).toBe("30 a 45s");
   });
   it("iniciante não recebe exercícios avançados", () => {
     const ids = escolherInferior(pernas, 6, "Iniciante", new Set(), []).map((e) => e.id);

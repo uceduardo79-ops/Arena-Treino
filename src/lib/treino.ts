@@ -17,7 +17,7 @@ export type Respostas = {
   altura: string;
   tempoTreino: string;
   frequencia: string;
-  objetivo: string;
+  objetivos: string[];
   temLesao: boolean | null;
   regioesLesao: string[];
   lesaoOutra: string;
@@ -31,7 +31,7 @@ export type Respostas = {
 
 export const respostasVazias = (): Respostas => ({
   nome: "", idade: "", sexo: "", peso: "", altura: "",
-  tempoTreino: "", frequencia: "", objetivo: "",
+  tempoTreino: "", frequencia: "", objetivos: [],
   temLesao: null, regioesLesao: [], lesaoOutra: "",
   temDeficiencia: null, deficienciaDescricao: "",
   condicoes: [], condicaoOutra: "", dor: "", consentimento: false,
@@ -120,13 +120,13 @@ export function escolherInferior(seguros: Exercicio[], n: number, nivel: Nivel, 
   return sel;
 }
 
-function obsInferior(regioes: string[], nivel: Nivel, objetivo: string): string {
+function obsInferior(regioes: string[], nivel: Nivel, objetivos: string[]): string {
   const l = regioes.map(regiaoSlug);
   if (l.includes("joelho")) return "Joelho: amplitude sem dor, sem saltos e sem agachamento profundo. Movimento lento (3s na descida).";
   if (l.includes("lombar")) return "Lombar: use máquinas com apoio, abdômen firme e coluna neutra. Sem carga nas costas.";
   if (l.includes("tornozelo")) return "Tornozelo: prefira exercícios sentado ou deitado e evite impacto.";
   if (l.includes("quadril")) return "Quadril: amplitude confortável, sem dor na virilha.";
-  if (objetivo === "Emagrecer") return "Faça os exercícios de pernas em circuito, com pouco descanso.";
+  if (objetivos.includes("Emagrecer")) return "Faça os exercícios de pernas em circuito, com pouco descanso.";
   if (nivel === "Adaptação" || nivel === "Iniciante") return "Priorize a técnica: carga leve e movimento controlado.";
   return "Termine cada série a 1–2 repetições da falha, sempre com boa técnica.";
 }
@@ -153,8 +153,8 @@ export function gerarTreino(r: Respostas, catalogo: Exercicio[]): Treino {
   const regioes = r.temLesao ? r.regioesLesao.filter((x) => x !== "Outra") : [];
   const seguros = exerciciosSeguros(catalogo, regioes);
   const freq = r.frequencia === "5 ou mais" ? 5 : Math.max(2, Number(r.frequencia) || 3);
-  const emagrecer = r.objetivo === "Emagrecer";
-  const massa = r.objetivo === "Ganhar massa muscular";
+  const emagrecer = r.objetivos.includes("Emagrecer");
+  const massa = r.objetivos.includes("Ganhar massa muscular");
   const preferirMaquina = nivel === "Adaptação" || nivel === "Iniciante" || conservador || regioes.includes("Lombar");
 
   let plano: string[];
@@ -212,16 +212,16 @@ export function gerarTreino(r: Respostas, catalogo: Exercicio[]): Treino {
     );
     if (emagrecer) {
       itens.push({ nome: `${cardioIds[1]?.nome ?? cardioIds[0]?.nome ?? "Bicicleta"} (final do treino)`, series: "1", repeticoes: conservador ? "15 min leve" : "20 min", descanso: "—" });
-    } else if (r.objetivo === "Condicionamento") {
+    } else if (r.objetivos.includes("Condicionamento")) {
       itens.push({ nome: `${cardioIds[0]?.nome ?? "Esteira"} (final do treino)`, series: "1", repeticoes: "15 min", descanso: "—" });
     }
     return {
       dia: i + 1,
       titulo: split.titulo,
       itens,
-      observacao: temInferior && !conservador && (regioes.length > 0 || split.grupos.length <= 3) ? obsInferior(regioes, nivel, r.objetivo) : emagrecer && !conservador ? "Faça os exercícios em circuito, com pouco descanso entre eles." : conservador ? "Intensidade leve. Pare se sentir dor, tontura ou falta de ar." : undefined,
+      observacao: temInferior && !conservador && (regioes.length > 0 || split.grupos.length <= 3) ? obsInferior(regioes, nivel, r.objetivos) : emagrecer && !conservador ? "Faça os exercícios em circuito, com pouco descanso entre eles." : conservador ? "Intensidade leve. Pare se sentir dor, tontura ou falta de ar." : undefined,
     };
   });
 
-  return { nivel, objetivo: r.objetivo, conservador, prioridade: conservador, dias };
+  return { nivel, objetivo: r.objetivos.join(" + "), conservador, prioridade: conservador, dias };
 }

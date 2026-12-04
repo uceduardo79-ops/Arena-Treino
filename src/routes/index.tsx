@@ -62,7 +62,7 @@ function Index() {
       if (a.error) throw a.error;
       const [q, tr] = await Promise.all([
         supabase.from("respostas_questionario").insert({
-          aluno_id: alunoId, tempo_treino: r.tempoTreino, frequencia: r.frequencia, objetivo: r.objetivo,
+          aluno_id: alunoId, tempo_treino: r.tempoTreino, frequencia: r.frequencia, objetivo: t.objetivo,
           tem_lesao: !!r.temLesao, regioes_lesao: r.regioesLesao, lesao_outra: r.lesaoOutra || null,
           tem_deficiencia: !!r.temDeficiencia, deficiencia_descricao: r.deficienciaDescricao || null,
           condicoes_saude: r.condicoes, condicao_outra: r.condicaoOutra || null, dor_movimento: r.dor || null,
@@ -114,7 +114,7 @@ function Index() {
           <div className="mx-auto grid max-w-6xl grid-cols-1 px-5 sm:grid-cols-3 sm:px-6">
             {[
               { title: "Seu perfil", detail: "Dados e experiência" },
-              { title: "Seu objetivo", detail: "Um treino para você" },
+              { title: "Seus objetivos", detail: "Um treino para você" },
               { title: "Seu cuidado", detail: "Saúde em primeiro lugar" },
             ].map(({ title, detail }) => <div key={title} className="arena-principle"><div className="min-w-0"><h2 className="text-base font-semibold leading-snug">{title}</h2><p className="mt-1 text-sm text-muted-foreground">{detail}</p></div></div>)}
           </div>

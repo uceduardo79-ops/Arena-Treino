@@ -34,6 +34,17 @@ function Opcoes({ opcoes, valor, onChange, cols = 1 }: { opcoes: string[]; valor
     </div>
   );
 }
+function OpcoesMultiplas({ opcoes, valores, onChange }: { opcoes: string[]; valores: string[]; onChange: (v: string[]) => void }) {
+  const alternar = (opcao: string) => onChange(valores.includes(opcao) ? valores.filter((v) => v !== opcao) : [...valores, opcao]);
+  return (
+    <div className="grid gap-2">
+      {opcoes.map((o) => {
+        const selecionado = valores.includes(o);
+        return <Button variant="choice" size="touch" key={o} type="button" aria-pressed={selecionado} data-on={selecionado} onClick={() => alternar(o)} className="justify-between gap-3 px-4"><span>{o}</span><span className="grid h-5 w-5 shrink-0 place-items-center rounded-md border border-current">{selecionado && <Check className="h-3 w-3" />}</span></Button>;
+      })}
+    </div>
+  );
+}
 function SimNao({ valor, onChange }: { valor: boolean | null; onChange: (v: boolean) => void }) {
   return (
     <div className="grid grid-cols-2 gap-2">
@@ -61,7 +72,7 @@ export function Questionario({ r, set, onVoltarInicio, onGerar, gerando }: Props
   const [erros, setErros] = useState<Partial<Record<"nome"|"idade"|"sexo"|"peso"|"altura", string>>>({});
 
   const podeContinuar =
-    etapa === 2 ? !!(r.tempoTreino && r.frequencia && r.objetivo) :
+    etapa === 2 ? !!(r.tempoTreino && r.frequencia && r.objetivos.length > 0) :
     etapa === 3 ? r.temLesao !== null && r.temDeficiencia !== null && r.condicoes.length > 0 &&
       (!r.temLesao || r.regioesLesao.length > 0) : true;
 
@@ -116,7 +127,7 @@ export function Questionario({ r, set, onVoltarInicio, onGerar, gerando }: Props
             <div className="form-heading"><h1>Sua experiência</h1><p className="mt-2 text-sm text-muted-foreground">Seu ritmo, seu objetivo, seu treino.</p></div>
             <div><Pergunta>Há quanto tempo você treina?</Pergunta><Opcoes opcoes={TEMPOS} valor={r.tempoTreino} onChange={(v) => set({ tempoTreino: v })} /></div>
             <div><Pergunta>Quantas vezes por semana você consegue treinar?</Pergunta><Opcoes cols={4} opcoes={FREQUENCIAS} valor={r.frequencia} onChange={(v) => set({ frequencia: v })} /></div>
-            <div><Pergunta>Qual é o seu objetivo principal?</Pergunta><Opcoes opcoes={OBJETIVOS} valor={r.objetivo} onChange={(v) => set({ objetivo: v })} /></div>
+            <div><Pergunta>Quais são seus objetivos principais?</Pergunta><p className="mb-3 text-sm text-muted-foreground">Escolha uma ou mais opções.</p><OpcoesMultiplas opcoes={OBJETIVOS} valores={r.objetivos} onChange={(v) => set({ objetivos: v })} /></div>
           </div>
         )}
 
@@ -167,7 +178,7 @@ export function Questionario({ r, set, onVoltarInicio, onGerar, gerando }: Props
               {[
                 ["Nome", r.nome], ["Idade", `${r.idade} anos`], ["Sexo", r.sexo],
                 ["Peso / altura", `${r.peso} kg • ${r.altura} cm`],
-                ["Experiência", r.tempoTreino], ["Frequência", `${r.frequencia}x por semana`], ["Objetivo", r.objetivo],
+                ["Experiência", r.tempoTreino], ["Frequência", `${r.frequencia}x por semana`], ["Objetivos", r.objetivos.join(" + ")],
                 ["Lesões", r.temLesao ? r.regioesLesao.map((x) => (x === "Outra" && r.lesaoOutra ? r.lesaoOutra : x)).join(", ") : "Nenhuma"],
                 ["Limitação", r.temDeficiencia ? r.deficienciaDescricao || "Sim" : "Não"],
                 ["Condições", r.condicoes.map((x) => (x === "Outra" && r.condicaoOutra ? r.condicaoOutra : x)).join(", ")],

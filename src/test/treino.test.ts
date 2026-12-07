@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { calcularNivel, exerciciosSeguros, gerarTreino, respostasVazias, type Exercicio } from "@/lib/treino";
 
 const cat: Exercicio[] = [
-  { id: "agachamento-livre", nome: "Agachamento", grupo: "pernas", tipo: "livre", regiao_trabalhada: "", contraindicado_para: ["joelho", "lombar"] },
-  { id: "levantamento-terra", nome: "Terra", grupo: "pernas", tipo: "livre", regiao_trabalhada: "", contraindicado_para: ["lombar"] },
+  { id: "agachamento-livre", nome: "Agachamento", grupo: "pernas", tipo: "livre", regiao_trabalhada: "", contraindicado_para: ["joelho", "lombar"], nivel_min: 2 },
+  { id: "levantamento-terra", nome: "Terra", grupo: "pernas", tipo: "livre", regiao_trabalhada: "", contraindicado_para: ["lombar"], nivel_min: 3 },
   { id: "remada-curvada", nome: "Remada curvada", grupo: "costas", tipo: "livre", regiao_trabalhada: "", contraindicado_para: ["lombar"] },
   { id: "cadeira-flexora", nome: "Flexora", grupo: "pernas", tipo: "maquina", regiao_trabalhada: "", contraindicado_para: [] },
 ];
@@ -20,13 +20,13 @@ describe("regras do treino", () => {
     const ids = exerciciosSeguros(cat, ["Lombar"]).map((e) => e.id);
     expect(ids).toEqual(["cadeira-flexora"]);
   });
-  it("adaptação com cinco visitas alterna superior e inferior com duas séries", () => {
+  it("adaptação com cinco visitas alterna superior e inferior com três séries", () => {
     const t = gerarTreino({ ...respostasVazias(), tempoTreino: "Nunca treinei", frequencia: "5 ou mais", condicoes: ["Nenhuma"] }, cat);
     expect(t.dias).toHaveLength(5);
     expect(t.dias.map((d) => d.titulo)).toEqual(["Adaptação A — Superior", "Adaptação B — Inferior e core", "Adaptação A — Superior", "Adaptação B — Inferior e core", "Adaptação A — Superior"]);
     const inferiores = t.dias.filter((d) => d.titulo.includes("Inferior"));
     expect(inferiores.flatMap((d) => d.itens)).toHaveLength(2);
-    inferiores.flatMap((d) => d.itens).forEach((i) => expect(i.series).toBe("2"));
+    inferiores.flatMap((d) => d.itens).forEach((i) => expect(i.series).toBe("3"));
   });
   it.each(["2", "3", "4"])("adaptação respeita %s visitas de musculação", (frequencia) => {
     const t = gerarTreino({ ...respostasVazias(), tempoTreino: "Nunca treinei", frequencia }, cat);
@@ -40,10 +40,10 @@ describe("regras do treino", () => {
     ];
     const r = { ...respostasVazias(), tempoTreino: "Nunca treinei", frequencia: "5 ou mais", objetivos: ["Emagrecer"] };
     const itens = gerarTreino(r, catalogo).dias.flatMap((d) => d.itens);
-    expect(itens.find((i) => i.nome === "Supino na máquina")).toMatchObject({ series: "2", repeticoes: "12 a 15", descanso: "90s" });
+    expect(itens.find((i) => i.nome === "Supino na máquina")).toMatchObject({ series: "3", repeticoes: "12 a 15", descanso: "90s" });
     expect(itens.some((i) => i.nome === "Supino avançado")).toBe(false);
     const semMaquina = gerarTreino(r, catalogo.filter((e) => e.tipo !== "maquina")).dias.flatMap((d) => d.itens);
-    expect(semMaquina.find((i) => i.nome === "Supino com halteres")?.series).toBe("2");
+    expect(semMaquina.find((i) => i.nome === "Supino com halteres")?.series).toBe("3");
   });
   it("adaptação conservadora mantém três sessões e duas recuperações", () => {
     const t = gerarTreino({ ...respostasVazias(), tempoTreino: "Nunca treinei", frequencia: "5 ou mais", condicoes: ["Hipertensão"] }, cat);
@@ -72,12 +72,13 @@ const pernas: Exercicio[] = [
 ];
 
 describe("treino de inferiores", () => {
-  it("no máximo 3 séries para pernas, mesmo no avançado", () => {
-    const t = gerarTreino({ ...respostasVazias(), tempoTreino: "Mais de 3 anos", frequencia: "5 ou mais", objetivos: ["Ganhar massa muscular"], condicoes: ["Nenhuma"] }, pernas);
+  it.each(["3 a 12 meses", "Mais de 3 anos"])("%s usa quatro séries nos principais de pernas e três nos isoladores", (tempoTreino) => {
+    const t = gerarTreino({ ...respostasVazias(), tempoTreino, frequencia: "3", objetivos: ["Saúde e bem-estar"], condicoes: ["Nenhuma"] }, pernas);
     const dia = t.dias.find((d) => d.titulo.includes("Pernas"));
     if (!dia) throw new Error("Dia de pernas ausente");
     expect(dia.itens.length).toBeGreaterThan(0);
-    dia.itens.forEach((i) => expect(Number(i.series)).toBeLessThanOrEqual(3));
+    expect(dia.itens.find((i) => i.nome === "Agachamento")?.series).toBe("4");
+    expect(dia.itens.find((i) => i.nome === "Flexora")?.series).toBe("3");
   });
   it("combina ganho de massa e emagrecimento quando ambos são escolhidos", () => {
     const catalogo: Exercicio[] = [
@@ -103,5 +104,41 @@ describe("treino de inferiores", () => {
     const ids = escolherInferior(seguros, 3, "Intermediário", new Set(), ["Joelho"]).map((e) => e.id);
     expect(ids[0]).toBe("cadeira-flexora");
     expect(ids).not.toContain("leg-press");
+  });
+});
+
+describe("padrão de musculação por nível", () => {
+  const catalogo: Exercicio[] = [
+    ...pernas,
+    { id: "supino-maquina", nome: "Supino máquina", grupo: "peito", tipo: "maquina", regiao_trabalhada: "", contraindicado_para: [] },
+    { id: "crucifixo-maquina", nome: "Voador", grupo: "peito", tipo: "maquina", regiao_trabalhada: "", contraindicado_para: [] },
+    { id: "abdominal-maquina", nome: "Abdominal máquina", grupo: "core", tipo: "maquina", regiao_trabalhada: "", contraindicado_para: [] },
+  ];
+  it.each(["Nunca treinei", "Menos de 3 meses"])("%s usa três séries de musculação", (tempoTreino) => {
+    const itens = gerarTreino({ ...respostasVazias(), tempoTreino, frequencia: "5 ou mais" }, catalogo).dias.flatMap((d) => d.itens);
+    expect(itens.length).toBeGreaterThan(0);
+    itens.forEach((i) => expect(i.series).toBe("3"));
+    expect(itens.find((i) => i.nome === "Supino máquina")?.repeticoes).toBe("12 a 15");
+  });
+  it.each(["3 a 12 meses", "Mais de 3 anos"])("%s distingue principais, isoladores e core independentemente do objetivo", (tempoTreino) => {
+    const itens = gerarTreino({ ...respostasVazias(), tempoTreino, frequencia: "5 ou mais", objetivos: ["Saúde e bem-estar"] }, catalogo).dias.flatMap((d) => d.itens);
+    expect(itens.find((i) => i.nome === "Supino máquina")).toMatchObject({ series: "4", repeticoes: "8 a 12" });
+    expect(itens.find((i) => i.nome === "Voador")?.series).toBe("3");
+    expect(itens.find((i) => i.nome === "Abdominal máquina")?.series).toBe("3");
+  });
+  it("modo conservador mantém três séries leves, descanso ampliado e restrições", () => {
+    const treino = gerarTreino({ ...respostasVazias(), tempoTreino: "Mais de 3 anos", frequencia: "5 ou mais", condicoes: ["Hipertensão"], temLesao: true, regioesLesao: ["Joelho"] }, catalogo);
+    const itens = treino.dias.filter((d) => d.titulo !== "Caminhada e mobilidade").flatMap((d) => d.itens);
+    expect(treino.nivel).toBe("Iniciante");
+    expect(itens.length).toBeGreaterThan(0);
+    expect(itens.some((i) => i.nome === "Leg press")).toBe(false);
+    itens.forEach((i) => expect(i).toMatchObject({ series: "3", descanso: "90 a 120s" }));
+  });
+  it.each(["Adaptação", "Iniciante"] as const)("%s prioriza máquinas de pernas mesmo sem padrão de movimento", (nivel) => {
+    const catalogoSemPadrao = [
+      { id: "solo", nome: "Solo", grupo: "pernas", tipo: "livre", regiao_trabalhada: "", contraindicado_para: [] },
+      { id: "maquina", nome: "Máquina", grupo: "pernas", tipo: "maquina", regiao_trabalhada: "", contraindicado_para: [] },
+    ];
+    expect(escolherInferior(catalogoSemPadrao, 1, nivel, new Set(), []).map((e) => e.id)).toEqual(["maquina"]);
   });
 });

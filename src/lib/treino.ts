@@ -87,8 +87,16 @@ function escolher(seguros: Exercicio[], grupo: string, n: number, usados: Set<st
 
 const NIVEL_NUM: Record<Nivel, number> = { "Adaptação": 0, "Iniciante": 1, "Intermediário": 2, "Avançado": 3 };
 
-/** Max sets for any lower-body exercise (gym rule). */
-export const MAX_SERIES_INFERIOR = 3;
+// Compound movements receive four sets at intermediate/advanced levels;
+// isolation, core and beginner work remain at three sets.
+const PRINCIPAIS = new Set([
+  "leg-press", "leg-press-parcial", "agachamento-livre", "agachamento-smith",
+  "agachamento-goblet", "hack-machine", "levantamento-terra", "stiff-halteres",
+  "afundo", "bulgaro", "step-up-baixo", "elevacao-pelvica",
+  "supino", "supino-maquina", "supino-reto", "supino-inclinado-halter",
+  "puxada-frente", "remada-maquina", "remada-curvada", "remada-unilateral",
+  "pulldown-triangulo", "desenvolvimento-maquina",
+]);
 
 /**
  * Lower-body selection by movement pattern: balance knee-dominant, hip-dominant,
@@ -116,7 +124,7 @@ export function escolherInferior(seguros: Exercicio[], n: number, nivel: Nivel, 
     const c = pool.filter((e) => e.padrao === pad && !usados.has(e.id)).sort((a, b) => rank(a) - rank(b))[0];
     if (c) { sel.push(c); usados.add(c.id); }
   }
-  for (const e of pool) { if (sel.length >= n) break; if (!usados.has(e.id)) { sel.push(e); usados.add(e.id); } }
+  for (const e of [...pool].sort((a, b) => rank(a) - rank(b))) { if (sel.length >= n) break; if (!usados.has(e.id)) { sel.push(e); usados.add(e.id); } }
   return sel;
 }
 
@@ -158,26 +166,24 @@ export function gerarTreino(r: Respostas, catalogo: Exercicio[]): Treino {
   const freq = r.frequencia === "5 ou mais" ? 5 : Math.min(5, Math.max(2, Number(r.frequencia) || 3));
   const elegiveis = seguros.filter((e) => (e.nivel_min ?? 0) <= NIVEL_NUM[nivel]);
   const emagrecer = r.objetivos.includes("Emagrecer");
-  const massa = r.objetivos.includes("Ganhar massa muscular");
   const preferirMaquina = nivel === "Adaptação" || nivel === "Iniciante" || conservador || regioes.includes("Lombar");
 
   let plano: string[];
-  let series: number; let reps: string; let descanso: string;
+  let reps: string; let descanso: string;
   if (nivel === "Adaptação") {
     plano = freq >= 4 && !conservador
       ? ["ADAPT_SUP", "ADAPT_INF", "ADAPT_SUP", "ADAPT_INF", "ADAPT_SUP"]
       : ["ADAPT_FULL", "CARDIO", "ADAPT_FULL", "CARDIO", "ADAPT_FULL"];
-    series = 2; reps = "12 a 15"; descanso = "90s";
+    reps = "12 a 15"; descanso = "90s";
   } else if (nivel === "Iniciante") {
     plano = freq >= 4 && !conservador ? ["SUP", "INF", "SUP", "INF", "SUP"] : ["FULL", "CARDIO", "FULL", "CARDIO", "FULL"];
-    series = 3; reps = "12 a 15"; descanso = "60 a 90s";
-    if (conservador) series = 2;
+    reps = "12 a 15"; descanso = "60 a 90s";
   } else if (nivel === "Intermediário") {
     plano = freq >= 4 ? ["SUP", "INF", "SUP", "INF", "CARDIO"] : ["A", "B", "C", "A", "B"];
-    series = massa ? 4 : 3; reps = "8 a 12"; descanso = "60 a 90s";
+    reps = "8 a 12"; descanso = "60 a 90s";
   } else {
     plano = ["D_PEITO", "D_COSTAS", "D_PERNAS", "D_OMBROS", "D_BRACOS"];
-    series = 4; reps = "6 a 12"; descanso = "90s";
+    reps = "8 a 12"; descanso = "90s";
   }
   if (conservador) { reps = "12 a 15"; descanso = "90 a 120s"; }
 
@@ -212,7 +218,7 @@ export function gerarTreino(r: Respostas, catalogo: Exercicio[]): Treino {
     const itens: ItemTreino[] = split.grupos.flatMap(([g, n]) =>
       (g === "pernas" ? escolherInferior(elegiveis, n, nivel, usados, regioes) : escolher(elegiveis, g, n, usados, preferirMaquina)).map((e) => ({
         nome: e.nome,
-        series: e.grupo === "core" || e.grupo === "pernas" ? String(Math.min(series, MAX_SERIES_INFERIOR)) : String(series),
+        series: (nivel === "Intermediário" || nivel === "Avançado") && e.grupo !== "core" && PRINCIPAIS.has(e.id) ? "4" : "3",
         repeticoes: e.id === "prancha" || e.id === "prancha-lateral" ? "30s" : e.grupo === "pernas" && e.padrao === "panturrilha" ? "15 a 20" : e.grupo === "pernas" && regioes.some((x) => ["Joelho", "Quadril", "Tornozelo"].includes(x)) ? "12 a 15" : reps,
         descanso: emagrecer && !conservador && nivel !== "Adaptação" ? "30 a 45s" : descanso,
       })),
@@ -226,11 +232,11 @@ export function gerarTreino(r: Respostas, catalogo: Exercicio[]): Treino {
       dia: i + 1,
       titulo: split.titulo,
       itens,
-      observacao: conservador
+      observacao: "Peça ao professor para ajustar bancos, pinos e carga inicial dos aparelhos antes de executar. " + (conservador
         ? "Intensidade leve. Pare se sentir dor, tontura ou falta de ar."
         : nivel === "Adaptação"
           ? `Máquinas ou pesos leves, com ajuste e supervisão do professor. Movimento controlado, sem chegar à falha. Descanse 90s entre séries e evite treinar o mesmo grupo muscular em dias seguidos.${temInferior && regioes.length > 0 ? ` ${obsInferior(regioes, nivel, r.objetivos)}` : ""}`
-          : temInferior && (regioes.length > 0 || split.grupos.length <= 3) ? obsInferior(regioes, nivel, r.objetivos) : emagrecer ? "Faça os exercícios em circuito, com pouco descanso entre eles." : undefined,
+          : temInferior && (regioes.length > 0 || split.grupos.length <= 3) ? obsInferior(regioes, nivel, r.objetivos) : emagrecer ? "Faça os exercícios em circuito, com pouco descanso entre eles." : "Priorize a técnica e o movimento controlado."),
     };
   });
 
